@@ -35,7 +35,8 @@
       <itemPath>EventChecker.h</itemPath>
       <itemPath>../ECE118/include/TopHSM.h</itemPath>
       <itemPath>../ECE118/include/ES_Configure.h</itemPath>
-      <itemPath>classifySubHSM.h</itemPath>
+      <itemPath>../ECE118/include/PerimeterSubHSM.h</itemPath>
+      <itemPath>BumpedSubHSM.h</itemPath>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"
                    displayName="Important Files"
@@ -76,7 +77,8 @@
       <itemPath>solenoidTest.c</itemPath>
       <itemPath>TopHSM.c</itemPath>
       <itemPath>EventChecker.c</itemPath>
-      <itemPath>classifySubHSM.c</itemPath>
+      <itemPath>PerimeterSubHSM.c</itemPath>
+      <itemPath>BumpedSubHSM.c</itemPath>
     </logicalFolder>
   </logicalFolder>
   <sourceRootList>
@@ -126,6 +128,22 @@
         <makeCustomizationEnableLongLines>false</makeCustomizationEnableLongLines>
         <makeCustomizationNormalizeHexFile>false</makeCustomizationNormalizeHexFile>
       </makeCustomizationType>
+      <item path="../ECE118/bumpers.c" ex="false" overriding="false">
+        <C32>
+        </C32>
+        <C32-AR>
+        </C32-AR>
+        <C32-AS>
+        </C32-AS>
+        <C32-CO>
+        </C32-CO>
+        <C32-LD>
+        </C32-LD>
+        <C32CPP>
+        </C32CPP>
+        <C32Global>
+        </C32Global>
+      </item>
       <C32>
         <property key="additional-warnings" value="false"/>
         <property key="addresss-attribute-use" value="false"/>

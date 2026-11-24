@@ -33,8 +33,11 @@
 #include "EventChecker.h"
 #include "BOARD.h"
 #include "TopHSM.h"
-#include "classifySubHSM.h" //#include all sub state machines called
+#include "BumpedSubHSM.h" //#include all sub state machines called
 #include "Motor.h"
+#include "solenoidTest.h"
+#include "PerimeterSubHSM.h"
+#include "stdio.h"
 ///*******************************************************************************
 // * PRIVATE #DEFINES                                                            *
 // ******************************************************************************/
@@ -49,20 +52,16 @@
 typedef enum {
     InitPState,
     DriveState,
-    OnPerimState,
-    ClassifyTapeState,
-    OnCrossState,
-    RecoveryState,
+    OnLineState,
+    BumpedState,
 
 } HSMState_t;
 
 static const char *StateNames[] = {
     "InitPState",
     "DriveState",
-    "OnPerimState",
-    "ClassifyTapeState",
-    "OnCrossState",
-    "RecoveryState",
+    "OnLineState"
+    "BumpedState",
 };
 
 //
@@ -158,7 +157,8 @@ ES_Event RunTopLevelHSM(ES_Event ThisEvent) {
                 // transition from the initial pseudo-state into the actual
                 // initial state
                 // Initialize all sub-state machines
-                InitClassifySubHSM();
+                InitBumpedSubHSM();
+                InitPerimeterSubHSM();
                 //InitTemplateSubHSM(); on perimeter, 
                 //InitTemplateSubHSM(); classify tape
                 //InitTemplateSubHSM(); on cross,
@@ -176,25 +176,25 @@ ES_Event RunTopLevelHSM(ES_Event ThisEvent) {
 
         case DriveState:
             switch (ThisEvent.EventType) {
+
                 case ES_ENTRY:
-                    forward(700);
-                    printf("Entered drive state\r\n");
+                    forward(900);
+                    break;
+                case FR_TAPE:
+                    nextState = OnLineState;
+                    makeTransition = TRUE;
+                    ThisEvent.EventType = ES_NO_EVENT;
 
                     break;
+                case FL_TAPE:
+                    pivotCounterClockwiseFL(500);
+                    break;  
                 case ES_EXIT:
-                    stopMotors();
-
                     printf("exited drive state\r\n");
                     break;
 
-                case TAPE_DETECTED:
-                    nextState = ClassifyTapeState;
-                    makeTransition = TRUE;
-                    ThisEvent.EventType = ES_NO_EVENT;
-                    break;
-
                 case BUMP_DETECTED:
-                    nextState = RecoveryState;
+                    nextState = BumpedState;
                     makeTransition = TRUE;
                     ThisEvent.EventType = ES_NO_EVENT;
                     break;
@@ -203,53 +203,39 @@ ES_Event RunTopLevelHSM(ES_Event ThisEvent) {
             }
             break; // <-- required
 
-        case ClassifyTapeState:
-        ThisEvent = RunClassifySubHSM(ThisEvent);
+
+        case OnLineState:
+            ThisEvent = RunPerimeterSubHSM(ThisEvent);
+            switch (ThisEvent.EventType) {
+                case BUMP_DETECTED:
+                    nextState = BumpedState;
+                    makeTransition = TRUE;
+                    ThisEvent.EventType = ES_NO_EVENT;
+                    break;
+                default:
+                    break;
+
+            }
+            break;
+
+        case BumpedState:
+            ThisEvent = RunBumpedSubHSM(ThisEvent);
             switch (ThisEvent.EventType) {
                 case ES_ENTRY:
-                    // start rotating to classify tape
-                    break;
-                case ES_EXIT:
 
                     break;
-                case LINE_DETECTED:
-                    break; // TODO
-                case TAPE_LOST:
-                    switch (ThisEvent.EventParam) {
-                        case SENSOR_FL:
-                            nextState = DriveState;
-                            makeTransition = TRUE;
-                            ThisEvent.EventType = ES_NO_EVENT;
-                        case SENSOR_ML:
-                            break;
-                    }
 
-                    break;
-                case PERIMETER_DETECTED: // moved inside
-                    nextState = OnPerimState;
+              
+                case SHOT:
+                    nextState = DriveState;
                     makeTransition = TRUE;
                     ThisEvent.EventType = ES_NO_EVENT;
-                    break;
-                case CROSS_DETECTED:
-                    nextState = OnCrossState;
-                    makeTransition = TRUE;
-                    ThisEvent.EventType = ES_NO_EVENT;
-                    break;
-                case BUMP_DETECTED:
-                    nextState = RecoveryState;
-                    makeTransition = TRUE;
-                    ThisEvent.EventType = ES_NO_EVENT;
+
                     break;
                 default:
                     break;
-            }
-            break; // <-- required
-        case OnPerimState:
-            break;
-        case OnCrossState:
 
-            break;
-        case RecoveryState:
+            }
             break;
         default: // all unhandled states fall into here
             break;

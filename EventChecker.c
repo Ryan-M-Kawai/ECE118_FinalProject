@@ -35,6 +35,8 @@
 #include "bumpers.h"
 #include "TemplateService.h"
 #include "stdio.h"
+
+#include "ES_Timers.h"
 /*******************************************************************************
  * MODULE #DEFINES                                                             *
  ******************************************************************************/
@@ -48,7 +50,7 @@
 #define IR_SENSOR_PIN_M AD_PORTW3
 
 #define IR_THRESH_HIGH 600   // must reach this to count as "above"
-#define IR_THRESH_LOW   150   // must drop below this to count as "below"
+#define IR_THRESH_LOW   400   // must drop below this to count as "below"
 #define IR_MAX_PINS      8
 #define DEBOUNCE_MS 10
 
@@ -56,6 +58,9 @@
 #define FL_BUMPER_PIN AD_PORTW5
 #define BR_BUMPER_PIN AD_PORTW7
 #define BL_BUMPER_PIN AD_PORTW8
+
+#define BEACON_PIN AD_PORTW4
+
 #define BUMPER_HIGH 700
 #define BUMPER_LOW 300
 
@@ -140,8 +145,7 @@ uint8_t IR_Changed_FL(void) {
 
     if (!onTape && irCurr >= IR_THRESH_HIGH) {
         onTape = 1;
-        thisEvent.EventType = TAPE_DETECTED;
-        thisEvent.EventParam = SENSOR_FL;
+        thisEvent.EventType = FL_TAPE;
         printf("Threshhigh\n");
         returnVal = TRUE;
 #ifndef EVENTCHECKER_TEST
@@ -151,8 +155,7 @@ uint8_t IR_Changed_FL(void) {
 #endif
     } else if (onTape && irCurr < IR_THRESH_LOW) {
         onTape = 0;
-        thisEvent.EventType = TAPE_LOST;
-        thisEvent.EventParam = SENSOR_FL;
+        thisEvent.EventType = FL_TAPE_LOST;
         printf("Threshlow\n");
         returnVal = TRUE;
 #ifndef EVENTCHECKER_TEST
@@ -175,8 +178,8 @@ uint8_t IR_Changed_ML(void) {
 
     if (!onTape && irCurr >= IR_THRESH_HIGH) {
         onTape = 1;
-        thisEvent.EventType = TAPE_DETECTED;
-        thisEvent.EventParam = SENSOR_ML;
+        thisEvent.EventType = ML_TAPE;
+        
         returnVal = TRUE;
 #ifndef EVENTCHECKER_TEST
         PostTemplateService(thisEvent);
@@ -185,8 +188,8 @@ uint8_t IR_Changed_ML(void) {
 #endif
     } else if (onTape && irCurr < IR_THRESH_LOW) {
         onTape = 0;
-        thisEvent.EventType = TAPE_LOST;
-        thisEvent.EventParam = SENSOR_ML;
+        thisEvent.EventType = ML_TAPE_LOST;
+
         returnVal = TRUE;
 #ifndef EVENTCHECKER_TEST
         PostTemplateService(thisEvent);
@@ -208,8 +211,7 @@ uint8_t IR_Changed_BL(void) {
 
     if (!onTape && irCurr >= IR_THRESH_HIGH) {
         onTape = 1;
-        thisEvent.EventType = TAPE_DETECTED;
-        thisEvent.EventParam = SENSOR_BL;
+        thisEvent.EventType = BL_TAPE;
         returnVal = TRUE;
 #ifndef EVENTCHECKER_TEST
         PostTemplateService(thisEvent);
@@ -218,8 +220,7 @@ uint8_t IR_Changed_BL(void) {
 #endif
     } else if (onTape && irCurr < IR_THRESH_LOW) {
         onTape = 0;
-        thisEvent.EventType = TAPE_LOST;
-        thisEvent.EventParam = SENSOR_BL;
+        thisEvent.EventType = BL_TAPE_LOST;
         returnVal = TRUE;
 #ifndef EVENTCHECKER_TEST
         PostTemplateService(thisEvent);
@@ -230,7 +231,6 @@ uint8_t IR_Changed_BL(void) {
 
     return returnVal;
 }
-
 uint8_t IR_Changed_FR(void) {
     static unsigned char onTape = 0; // assume off tape at boot
     ES_Event thisEvent;
@@ -241,8 +241,7 @@ uint8_t IR_Changed_FR(void) {
 
     if (!onTape && irCurr >= IR_THRESH_HIGH) {
         onTape = 1;
-        thisEvent.EventType = TAPE_DETECTED;
-        thisEvent.EventParam = SENSOR_FR;
+        thisEvent.EventType = FR_TAPE;
         returnVal = TRUE;
 #ifndef EVENTCHECKER_TEST
         PostTemplateService(thisEvent);
@@ -251,8 +250,7 @@ uint8_t IR_Changed_FR(void) {
 #endif
     } else if (onTape && irCurr < IR_THRESH_LOW) {
         onTape = 0;
-        thisEvent.EventType = TAPE_LOST;
-        thisEvent.EventParam = SENSOR_FR;
+        thisEvent.EventType = FR_TAPE_LOST;
         returnVal = TRUE;
 #ifndef EVENTCHECKER_TEST
         PostTemplateService(thisEvent);
@@ -263,7 +261,6 @@ uint8_t IR_Changed_FR(void) {
 
     return returnVal;
 }
-
 uint8_t IR_Changed_MR(void) {
     static unsigned char onTape = 0; // assume off tape at boot
     ES_Event thisEvent;
@@ -274,8 +271,7 @@ uint8_t IR_Changed_MR(void) {
 
     if (!onTape && irCurr >= IR_THRESH_HIGH) {
         onTape = 1;
-        thisEvent.EventType = TAPE_DETECTED;
-        thisEvent.EventParam = SENSOR_MR;
+        thisEvent.EventType = MR_TAPE;
         returnVal = TRUE;
 #ifndef EVENTCHECKER_TEST
         PostTemplateService(thisEvent);
@@ -284,8 +280,8 @@ uint8_t IR_Changed_MR(void) {
 #endif
     } else if (onTape && irCurr < IR_THRESH_LOW) {
         onTape = 0;
-        thisEvent.EventType = TAPE_LOST;
-        thisEvent.EventParam = SENSOR_MR;
+        thisEvent.EventType = MR_TAPE_LOST;
+    
         returnVal = TRUE;
 #ifndef EVENTCHECKER_TEST
         PostTemplateService(thisEvent);
@@ -307,8 +303,7 @@ uint8_t IR_Changed_BR(void) {
 
     if (!onTape && irCurr >= IR_THRESH_HIGH) {
         onTape = 1;
-        thisEvent.EventType = TAPE_DETECTED;
-        thisEvent.EventParam = SENSOR_BR;
+        thisEvent.EventType = BR_TAPE;
         returnVal = TRUE;
 #ifndef EVENTCHECKER_TEST
         PostTemplateService(thisEvent);
@@ -317,8 +312,7 @@ uint8_t IR_Changed_BR(void) {
 #endif
     } else if (onTape && irCurr < IR_THRESH_LOW) {
         onTape = 0;
-        thisEvent.EventType = TAPE_LOST;
-        thisEvent.EventParam = SENSOR_BR;
+        thisEvent.EventType = BR_TAPE_LOST;
         returnVal = TRUE;
 #ifndef EVENTCHECKER_TEST
         PostTemplateService(thisEvent);
@@ -340,8 +334,7 @@ uint8_t IR_Changed_Center(void) {
 
     if (!onTape && irCurr >= IR_THRESH_HIGH) {
         onTape = 1;
-        thisEvent.EventType = TAPE_DETECTED;
-        thisEvent.EventParam = SENSOR_CENTER;
+        thisEvent.EventType = CENTER_TAPE;
         returnVal = TRUE;
 #ifndef EVENTCHECKER_TEST
         PostTemplateService(thisEvent);
@@ -350,8 +343,8 @@ uint8_t IR_Changed_Center(void) {
 #endif
     } else if (onTape && irCurr < IR_THRESH_LOW) {
         onTape = 0;
-        thisEvent.EventType = TAPE_LOST;
-        thisEvent.EventParam = SENSOR_CENTER;
+        thisEvent.EventType = CENTER_TAPE_LOST;
+
         returnVal = TRUE;
 #ifndef EVENTCHECKER_TEST
         PostTemplateService(thisEvent);
@@ -379,7 +372,7 @@ uint8_t IR_Changed_All(void) {
 }
 
 uint8_t FR_Bumper(void) {
-    ES_Event bump_event;
+    ES_Event thisEvent;
     static int prev = 0;
     static int count = 0;
     int curr = (int) AD_ReadADPin(FR_BUMPER_PIN) > BUMPER_HIGH;
@@ -393,13 +386,21 @@ uint8_t FR_Bumper(void) {
             prev = curr;
             count = 0;
             if (curr) {
-                bump_event.EventType = BUMP_DETECTED;
-                bump_event.EventParam = FR;
+                thisEvent.EventType = BUMP_DETECTED;
                 returnVal = TRUE;
+                #ifndef EVENTCHECKER_TEST
+        PostTemplateService(thisEvent);
+#else
+        SaveEvent(thisEvent);
+#endif
             } else {
-                bump_event.EventType = BUMP_LOST;
-                bump_event.EventParam = FR;
+                thisEvent.EventType = FR_BUMP_LOST;
                 returnVal = TRUE;
+                #ifndef EVENTCHECKER_TEST
+        PostTemplateService(thisEvent);
+#else
+        SaveEvent(thisEvent);
+#endif
             }
 
         }
@@ -410,7 +411,7 @@ uint8_t FR_Bumper(void) {
 uint8_t FL_Bumper(void) {
     static int prev = 0;
     static int count = 0;
-    ES_Event bump_event;
+    ES_Event thisEvent;
     uint8_t returnVal = FALSE;
 
     int curr = (int) AD_ReadADPin(FL_BUMPER_PIN) > BUMPER_HIGH;
@@ -424,13 +425,23 @@ uint8_t FL_Bumper(void) {
             prev = curr;
             count = 0;
             if (curr) {
-                bump_event.EventType = BUMP_DETECTED;
-                bump_event.EventParam = FL;
+                thisEvent.EventType = BUMP_DETECTED;
+             
                 returnVal = TRUE;
+                #ifndef EVENTCHECKER_TEST
+        PostTemplateService(thisEvent);
+#else
+        SaveEvent(thisEvent);
+#endif
             } else {
-                bump_event.EventType = BUMP_LOST;
-                bump_event.EventParam = FL;
+                thisEvent.EventType = FL_BUMP_LOST;
+               
                 returnVal = TRUE;
+                #ifndef EVENTCHECKER_TEST
+        PostTemplateService(thisEvent);
+#else
+        SaveEvent(thisEvent);
+#endif
             }
 
         }
@@ -441,7 +452,7 @@ uint8_t FL_Bumper(void) {
 uint8_t BR_Bumper(void) {
     static int prev = 0;
     static int count = 0;
-    ES_Event bump_event;
+    ES_Event thisEvent;
     uint8_t returnVal = FALSE;
 
     int curr = (int) AD_ReadADPin(BR_BUMPER_PIN) > BUMPER_HIGH;
@@ -455,14 +466,23 @@ uint8_t BR_Bumper(void) {
             prev = curr;
             count = 0;
             if (curr) {
-                bump_event.EventType = BUMP_DETECTED;
-                bump_event.EventParam = BR;
+                thisEvent.EventType = BUMP_DETECTED;
                 returnVal = TRUE;
+                #ifndef EVENTCHECKER_TEST
+        PostTemplateService(thisEvent);
+#else
+        SaveEvent(thisEvent);
+#endif
 
             } else {
-                bump_event.EventType = BUMP_LOST;
-                bump_event.EventParam = BR;
+                thisEvent.EventType = BR_BUMP_LOST;
+
                 returnVal = TRUE;
+                #ifndef EVENTCHECKER_TEST
+        PostTemplateService(thisEvent);
+#else
+        SaveEvent(thisEvent);
+#endif
             }
 
         }
@@ -471,11 +491,11 @@ uint8_t BR_Bumper(void) {
 }
 
 uint8_t BL_Bumper(void) {
-    ES_Event bump_event;
+    ES_Event thisEvent;
     uint8_t returnVal = FALSE;
     static int prev = 0;
     static int count = 0;
-    int curr = (int) AD_ReadADPin(BR_BUMPER_PIN) > BUMPER_HIGH;
+    int curr = (int) AD_ReadADPin(BL_BUMPER_PIN) > BUMPER_HIGH;
 
 
     if (curr == prev) {
@@ -486,26 +506,45 @@ uint8_t BL_Bumper(void) {
             prev = curr;
             count = 0;
             if (curr) {
-                bump_event.EventType = BUMP_DETECTED;
-                bump_event.EventParam = BL;
+                thisEvent.EventType = BUMP_DETECTED;
                 returnVal = TRUE;
+                #ifndef EVENTCHECKER_TEST
+        PostTemplateService(thisEvent);
+#else
+        SaveEvent(thisEvent);
+#endif
             } else {
-                bump_event.EventType = BUMP_LOST;
-                bump_event.EventParam = BL;
+                thisEvent.EventType = BL_BUMP_LOST;
                 returnVal = TRUE;
+                #ifndef EVENTCHECKER_TEST
+        PostTemplateService(thisEvent);
+#else
+        SaveEvent(thisEvent);
+#endif
             }
 
         }
     }
     return returnVal;
 }
-
-uint8_t check_bumpers(void) {
-    FR_Bumper();
-    FL_Bumper();
-    BR_Bumper();
-    BL_Bumper();
+uint8_t Beacon_Detector(void){
+    ES_Event thisEvent;
+    uint8_t Larger = FALSE;
+    static int prev = 0;
+    static int count = 0;
+    int curr = (int) AD_ReadADPin(BEACON_PIN);
+    if(curr == prev){
+        count = 0;
+    }else{
+        count++;
+        if(count >= DEBOUNCE_MS){
+            prev = curr;
+            count = 0;
+        }
+    }
+    
 }
+
 /* 
  * The Test Harness for the event checkers is conditionally compiled using
  * the EVENTCHECKER_TEST macro (defined either in the file or at the project level).

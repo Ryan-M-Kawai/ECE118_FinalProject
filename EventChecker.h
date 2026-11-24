@@ -37,21 +37,21 @@
 /*******************************************************************************
  * PUBLIC TYPEDEFS                                                             *
  ******************************************************************************/
-typedef enum{
-    SENSOR_FR,
-    SENSOR_MR,
-    SENSOR_BR,
-    SENSOR_FL,
-    SENSOR_BL,
-    SENSOR_ML,
-    SENSOR_CENTER,
-}TapeParam_t;
-typedef enum{
-    FR,
-    FL,
-    BR,
-    BL,
-}BumperParam_t;
+//typedef enum{
+//    SENSOR_FR,
+//    SENSOR_MR,
+//    SENSOR_BR,
+//    SENSOR_FL,
+//    SENSOR_BL,
+//    SENSOR_ML,
+//    SENSOR_CENTER,
+//}TapeParam_t;
+//typedef enum{
+//    FR,
+//    FL,
+//    BR,
+//    BL,
+//}BumperParam_t;
 
 /*******************************************************************************
  * PUBLIC FUNCTION PROTOTYPES                                                  *

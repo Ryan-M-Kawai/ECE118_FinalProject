@@ -6,6 +6,7 @@
 #include <Motor.h>
 #include <bumpers.h>
 #include <tape_detector.h>
+#include <solenoidTest.h>
 void main(void)
 {
     ES_Return_t ErrorType;
@@ -14,6 +15,7 @@ void main(void)
     Motors_Init();      // note: this calls BOARD_Init() again, so remove that call from Motors_Init
     bumpers_Init();
     IRSensor_Init();
+    Solenoid_Init();
     printf("Starting ES Framework Template\r\n");
     printf("using the 2nd Generation Events & Services Framework\r\n");
 

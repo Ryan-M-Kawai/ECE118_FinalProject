@@ -31,24 +31,19 @@
 #include "ES_Framework.h"
 #include "BOARD.h"
 #include "TemplateHSM.h"
-#include "classifySubHSM.h"
+#include "TemplateSubHSM.h"
 
 /*******************************************************************************
  * MODULE #DEFINES                                                             *
  ******************************************************************************/
 typedef enum {
-    InitPstate,
-    TurningState,
-    LineFollowingState,
-    CheckCross
+    InitPSubState,
+    SubFirstState,
 } TemplateSubHSMState_t;
 
 static const char *StateNames[] = {
-    "InitPstate",
-	"TurningState",
-    "LineFollowingState",
-    "CheckCross"
-
+	"InitPSubState",
+	"SubFirstState",
 };
 
 
@@ -65,7 +60,7 @@ static const char *StateNames[] = {
 /* You will need MyPriority and the state variable; you may need others as well.
  * The type of state variable should match that of enum in header file. */
 
-static TemplateSubHSMState_t CurrentState = InitPstate; // <- change name to match ENUM
+static TemplateSubHSMState_t CurrentState = InitPSubState; // <- change name to match ENUM
 static uint8_t MyPriority;
 
 
@@ -83,12 +78,12 @@ static uint8_t MyPriority;
  *        to rename this to something appropriate.
  *        Returns TRUE if successful, FALSE otherwise
  * @author J. Edward Carryer, 2011.10.23 19:25 */
-uint8_t InitClassifySubHSM(void)
+uint8_t InitTemplateSubHSM(void)
 {
     ES_Event returnEvent;
 
-    CurrentState = InitPstate ;
-    returnEvent = RunClassifySubHSM(INIT_EVENT);
+    CurrentState = InitPSubState;
+    returnEvent = RunTemplateSubHSM(INIT_EVENT);
     if (returnEvent.EventType == ES_NO_EVENT) {
         return TRUE;
     }
@@ -110,7 +105,7 @@ uint8_t InitClassifySubHSM(void)
  *       not consumed as these need to pass pack to the higher level state machine.
  * @author J. Edward Carryer, 2011.10.23 19:25
  * @author Gabriel H Elkaim, 2011.10.23 19:25 */
-ES_Event RunClassifySubHSM(ES_Event ThisEvent)
+ES_Event RunTemplateSubHSM(ES_Event ThisEvent)
 {
     uint8_t makeTransition = FALSE; // use to flag transition
     TemplateSubHSMState_t nextState; // <- change type to correct enum
@@ -118,7 +113,7 @@ ES_Event RunClassifySubHSM(ES_Event ThisEvent)
     ES_Tattle(); // trace call stack
 
     switch (CurrentState) {
-    case InitPstate: // If current state is initial Psedudo State
+    case InitPSubState: // If current state is initial Psedudo State
         if (ThisEvent.EventType == ES_INIT)// only respond to ES_Init
         {
             // this is where you would put any actions associated with the
@@ -126,23 +121,15 @@ ES_Event RunClassifySubHSM(ES_Event ThisEvent)
             // initial state
 
             // now put the machine into the actual initial state
-            nextState = TurningState;
+            nextState = SubFirstState;
             makeTransition = TRUE;
             ThisEvent.EventType = ES_NO_EVENT;
         }
         break;
 
-    case TurningState: // in the first state, replace this with correct names
+    case SubFirstState: // in the first state, replace this with correct names
         switch (ThisEvent.EventType) {
         case ES_NO_EVENT:
-            break;
-        case ES_ENTRY:
-            break;
-        case TAPE_DETECTED:
-//            switch(ThisEvent.EventParam){
-//                case :
-//            }
-            break;
         default: // all unhandled events pass the event back up to the next level
             break;
         }
@@ -154,9 +141,9 @@ ES_Event RunClassifySubHSM(ES_Event ThisEvent)
 
     if (makeTransition == TRUE) { // making a state transition, send EXIT and ENTRY
         // recursively call the current state with an exit event
-        RunClassifySubHSM(EXIT_EVENT); // <- rename to your own Run function
+        RunTemplateSubHSM(EXIT_EVENT); // <- rename to your own Run function
         CurrentState = nextState;
-        RunClassifySubHSM(ENTRY_EVENT); // <- rename to your own Run function
+        RunTemplateSubHSM(ENTRY_EVENT); // <- rename to your own Run function
     }
 
     ES_Tail(); // trace call stack end

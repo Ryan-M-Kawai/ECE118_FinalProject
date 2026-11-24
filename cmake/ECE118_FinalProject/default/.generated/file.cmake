@@ -31,6 +31,7 @@ set(ECE118_FinalProject_default_default_XC32_FILE_TYPE_compile
     "${CMAKE_CURRENT_SOURCE_DIR}/../../../IO_Ports.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/../../../LED.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/../../../Motor.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../PerimeterSubHSM.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/../../../RC_Servo.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/../../../TemplateES_Main.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/../../../TemplateFSM.c"

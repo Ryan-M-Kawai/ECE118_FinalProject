@@ -204,3 +204,32 @@ void stopMotors() {
     PWM_SetDutyCycle(MOTOR_PWM_BL, 0);
     PWM_SetDutyCycle(MOTOR_PWM_BR, 0);
 }
+
+void forwardRightBias(int speed, int lowSpeed){
+    runMotor(1, speed, 1);
+    runMotor(2, lowSpeed, 1);
+    runMotor(3, speed, 1);
+    runMotor(4, lowSpeed, 1);
+}
+
+void pivotRightFR(int speed) {          // base <= 500 so BL stays <= 1000
+    runMotor(2, 0, 1);                 // FR: stopped
+    runMotor(1, speed, 1);              // FL: forward
+    runMotor(3, speed * 2, 1);          // BL: forward, twice as fast
+    runMotor(4, speed, 0);              // BR: reverse
+}
+void pivotLeftFR(int speed) {
+    if (speed > 500) speed = 500;        // BL = 2 * base must stay <= 1000
+    runMotor(2, 0, 1);                 // FR: stopped
+    runMotor(1, speed, 0);              // FL: reverse
+    runMotor(3, speed * 2, 0);          // BL: reverse, twice as fast
+    runMotor(4, speed, 1);              // BR: forward
+}
+void pivotCounterClockwiseFL(int speed) {
+    if (speed > 500) speed = 500;
+
+    runMotor(1, 0, 0);           // FL: stopped (pivot)
+    runMotor(2, speed * 2, 1);   // FR: opposite direction
+    runMotor(3, speed, 0);       // BL: opposite direction
+    runMotor(4, speed, 1);       // BR: opposite direction
+}

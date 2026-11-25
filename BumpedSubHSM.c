@@ -183,14 +183,13 @@ ES_Event RunBumpedSubHSM(ES_Event ThisEvent) {
             switch (ThisEvent.EventType) {
 
                 case ES_NO_EVENT:
-
+                    
                     break;
                 case ES_ENTRY:
-                    turnRight(1000);
-                                        Spindexer_Start();
+                                        Flywheel_Start();
 
+                    turnRight(1000);
                     ES_Timer_InitTimer(ADJUST_TIMER, 6000);
-                    Flywheel_Start();
                     break;
                 case ES_TIMEOUT:
                     

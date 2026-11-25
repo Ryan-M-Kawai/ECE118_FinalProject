@@ -61,8 +61,8 @@
 
 #define BEACON_PIN AD_PORTW4
 
-#define BUMPER_HIGH 600
-#define BUMPER_LOW 400
+#define BUMPER_HIGH 800
+#define BUMPER_LOW 200
 
 /*******************************************************************************
  * EVENTCHECKER_TEST SPECIFIC CODE                                                             *
@@ -361,18 +361,16 @@ uint8_t IR_Changed_Center(void) {
 }
 
 uint8_t FR_Bumper(void) {
-    ES_Event thisEvent;
     static int prev = 0;
     static int count = 0;
-    static int lastRaw = 0; // for the raw-edge debug print
-    unsigned int v = AD_ReadADPin(FR_BUMPER_PIN);
-    int curr = (int) v > BUMPER_HIGH;
+    ES_Event thisEvent;
     uint8_t returnVal = FALSE;
 
-    // debug: print every raw edge, before any debounce
-    if (curr != lastRaw) {
-        lastRaw = curr;
-        printf("FR raw edge -> %d (v=%u)\r\n", curr, v);
+    int curr = (int) AD_ReadADPin(FR_BUMPER_PIN) > BUMPER_HIGH;
+    static uint8_t armed = 0;
+    if (!armed) {
+        if (!curr) armed = 1; // seen released at least once
+        return FALSE;
     }
 
     if (curr == prev) {
@@ -384,27 +382,24 @@ uint8_t FR_Bumper(void) {
             count = 0;
             if (curr) {
                 thisEvent.EventType = BUMP_DETECTED;
+
                 returnVal = TRUE;
 #ifndef EVENTCHECKER_TEST
-                {
-                    uint8_t ok = PostTemplateService(thisEvent);
-                    printf("FR BUMPED posted ok=%d\r\n", ok);
-                }
+                PostTemplateService(thisEvent);
 #else
                 SaveEvent(thisEvent);
 #endif
             } else {
                 thisEvent.EventType = BUMP_LOST;
+
                 returnVal = TRUE;
 #ifndef EVENTCHECKER_TEST
-                {
-                    uint8_t ok = PostTemplateService(thisEvent);
-                    printf("FR RELEASED posted ok=%d\r\n", ok);
-                }
+                PostTemplateService(thisEvent);
 #else
                 SaveEvent(thisEvent);
 #endif
             }
+
         }
     }
     return returnVal;
@@ -417,7 +412,11 @@ uint8_t FL_Bumper(void) {
     uint8_t returnVal = FALSE;
 
     int curr = (int) AD_ReadADPin(FL_BUMPER_PIN) > BUMPER_HIGH;
-
+    static uint8_t armed = 0;
+    if (!armed) {
+        if (!curr) armed = 1; // seen released at least once
+        return FALSE;
+    }
 
     if (curr == prev) {
         count = 0;
@@ -458,7 +457,11 @@ uint8_t BR_Bumper(void) {
     uint8_t returnVal = FALSE;
 
     int curr = (int) AD_ReadADPin(BR_BUMPER_PIN) > BUMPER_HIGH;
-
+    static uint8_t armed = 0;
+    if (!armed) {
+        if (!curr) armed = 1; // seen released at least once
+        return FALSE;
+    }
 
     if (curr == prev) {
         count = 0;
@@ -498,7 +501,11 @@ uint8_t BL_Bumper(void) {
     static int prev = 0;
     static int count = 0;
     int curr = (int) AD_ReadADPin(BL_BUMPER_PIN) > BUMPER_HIGH;
-
+    static uint8_t armed = 0;
+    if (!armed) {
+        if (!curr) armed = 1; // seen released at least once
+        return FALSE;
+    }
 
     if (curr == prev) {
         count = 0;
@@ -544,7 +551,7 @@ uint8_t Beacon_Detector2(void) {
     for (int i = 0; i < 5; i++) {
         sum += samples[i];
     }
-    int currAvg = sum/5;
+    int currAvg = sum / 5;
     if (currAvg >= BUMPER_HIGH) {
         thisEvent.EventType = IR_PEAK;
         thisEvent.EventParam = 0;

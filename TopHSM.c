@@ -157,14 +157,15 @@ ES_Event RunTopLevelHSM(ES_Event ThisEvent) {
                 // transition from the initial pseudo-state into the actual
                 // initial state
                 // Initialize all sub-state machines
-                InitBumpedSubHSM();
                 InitPerimeterSubHSM();
+
+                InitBumpedSubHSM();
                 //InitTemplateSubHSM(); on perimeter, 
                 //InitTemplateSubHSM(); classify tape
                 //InitTemplateSubHSM(); on cross,
                 //InitTemplateSubHSM(); recovery
                 //InitTemplateSubHSM();drive forward
-                //Spindexer_Start();   
+
                 // now put the machine into the actual initial state
                 nextState = DriveState; // <- change this to correct state
                 makeTransition = TRUE;
@@ -179,8 +180,6 @@ ES_Event RunTopLevelHSM(ES_Event ThisEvent) {
 
                 case ES_ENTRY:
                     forward(900);
-                    
-                    
                     break;
                 case FR_TAPE:
                     nextState = OnLineState;
@@ -189,12 +188,16 @@ ES_Event RunTopLevelHSM(ES_Event ThisEvent) {
 
                     break;
                 case FL_TAPE:
-                    pivotCounterClockwiseFL(500);
-                    break;  
+                                 ES_Timer_InitTimer(TURN_TIMER, 4000);
+//                    pivotCounterClockwiseFL(500);
+                                 turnLeft(1000);
+                    break;
                 case ES_EXIT:
                     printf("exited drive state\r\n");
                     break;
-
+                case ES_TIMEOUT:
+                    forward(900);
+                    break;
                 case BUMP_DETECTED:
                     nextState = BumpedState;
                     makeTransition = TRUE;
@@ -207,8 +210,14 @@ ES_Event RunTopLevelHSM(ES_Event ThisEvent) {
 
 
         case OnLineState:
+
             ThisEvent = RunPerimeterSubHSM(ThisEvent);
             switch (ThisEvent.EventType) {
+                case SHOT:
+                    nextState = DriveState;
+                    makeTransition = TRUE;
+                    ThisEvent.EventType = ES_NO_EVENT;
+                    break;
                 case BUMP_DETECTED:
                     nextState = BumpedState;
                     makeTransition = TRUE;
@@ -225,9 +234,9 @@ ES_Event RunTopLevelHSM(ES_Event ThisEvent) {
             switch (ThisEvent.EventType) {
                 case ES_ENTRY:
                     Spindexer_Start();
-                    break;
+                    Solenoid_Stop();
 
-              
+                    break;
                 case SHOT:
                     nextState = DriveState;
                     makeTransition = TRUE;

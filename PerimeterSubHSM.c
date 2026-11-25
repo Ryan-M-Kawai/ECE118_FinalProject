@@ -104,8 +104,11 @@ static uint8_t MyPriority;
  * PUBLIC FUNCTIONS                                                            *
  ******************************************************************************/
 static uint8_t longTurn = FALSE; // add with your other module variables
+static uint8_t reallyLongTurn = FALSE;
+static uint8_t onLineForALongTime = FALSE;
 static uint8_t flOn = FALSE;
 static uint8_t mrOn = FALSE;
+static uint8_t frOn = FALSE;
 static uint8_t armed = FALSE; // Seek: TRUE once we're past the cross
 
 // before the switch:
@@ -157,6 +160,8 @@ ES_Event RunPerimeterSubHSM(ES_Event ThisEvent) {
     else if (ThisEvent.EventType == FL_TAPE_LOST) flOn = FALSE;
     if (ThisEvent.EventType == MR_TAPE) mrOn = TRUE;
     else if (ThisEvent.EventType == MR_TAPE_LOST) mrOn = FALSE;
+    if (ThisEvent.EventType == FR_TAPE) frOn = TRUE;
+    else if (ThisEvent.EventType == FR_TAPE_LOST) frOn = FALSE;
     switch (CurrentState) {
         case InitPSubState: // If current state is initial Psedudo State
             if (ThisEvent.EventType == ES_INIT)// only respond to ES_Init
@@ -172,34 +177,60 @@ ES_Event RunPerimeterSubHSM(ES_Event ThisEvent) {
                 printf("bat=%d\r\n", AD_ReadADPin(BAT_VOLTAGE));
 
             }
+            if(ThisEvent.EventType == ES_ENTRY){
+              ES_Timer_InitTimer(ON_LINE_TIMER, 2000);
+
+            }
+            switch(ES_TIMEOUT){
+                case ON_LINE_TIMER :
+                    onLineForALongTime = TRUE;
+                    break;
+                default:
+                    break;
+            }
             break;
         case Aligned:
             switch (ThisEvent.EventType) {
+
                 case ES_ENTRY:
                     forwardRightBias(1000, 800);
                     break;
                 case FR_TAPE_LOST:
-                    nextState = Adjust;
-                    makeTransition = TRUE;
-                    ThisEvent.EventType = ES_NO_EVENT;
-                    break;
+                    if (onLineForALongTime && !flOn) {
+                        ThisEvent.EventType = SHOT;
+                        break;
+                    } else {
+                        nextState = Adjust;
+                        makeTransition = TRUE;
+                        ThisEvent.EventType = ES_NO_EVENT;
+                    }
+
+
 
                 case CENTER_TAPE: // hit the new line ahead: corner
 
                     break;
                 default:
                     break;
+                    if (!frOn && !flOn && !mrOn) {
+                        ThisEvent.EventType = SHOT;
+                    }
             }
             break;
 
         case Adjust: // try right first, briefly
+            
             switch (ThisEvent.EventType) {
                 case ES_ENTRY:
+                    reallyLongTurn = FALSE;
                     longTurn = FALSE;
-                    turnLeft(800);
-                    ES_Timer_InitTimer(ADJUST_TIMER, 500);
+                    turnLeft(900);
+                    ES_Timer_InitTimer(ADJUST_TIMER, 1000);
+
+                    ES_Timer_InitTimer(TURN_TIMER, 2000);
                     break;
                 case FR_TAPE: // found it going right
+
                     if (longTurn == FALSE) {
                         nextState = Aligned;
                         makeTransition = TRUE;
@@ -214,49 +245,38 @@ ES_Event RunPerimeterSubHSM(ES_Event ThisEvent) {
                         ThisEvent.EventType = ES_NO_EVENT;
                         break;
                     }
-                    
-                    break;
-                case CENTER_TAPE:
-                    //                    
-                    break;
-                case ES_TIMEOUT:
-//                    longT
-                    longTurn = TRUE;
-                    break;
-                case ES_EXIT:
-                    ES_Timer_StopTimer(ADJUST_TIMER); // no stale timeout later
-                    break;
-                default:
-                    break;
-            }
-            break;
 
-        case StrafeOut:
-            switch (ThisEvent.EventType) {
-                case ES_ENTRY:
-                    strafeRight(800);
-                    ES_Timer_InitTimer(TURN_TIMER, 3000); // fallback
                     break;
-                case FR_TAPE:
-                case MR_TAPE: // hit the perimeter
-                    nextState = Aligned;
-                    makeTransition = TRUE;
-                    ThisEvent.EventType = ES_NO_EVENT;
-                    break;
+                
                 case ES_TIMEOUT:
-                    if (ThisEvent.EventParam == TURN_TIMER) {
-                        nextState = Aligned;
-                        makeTransition = TRUE;
-                        ThisEvent.EventType = ES_NO_EVENT;
+                    switch (ThisEvent.EventParam) {
+
+                        case ADJUST_TIMER:
+                            longTurn = TRUE;
+                            break;
+
+                        case TURN_TIMER:
+                            reallyLongTurn = TRUE;
+//                            onLineForALongTime = TRUE;
+                            ThisEvent.EventType = SHOT;
+                            break;
+
+                        default:
+                            break;
                     }
                     break;
+
                 case ES_EXIT:
-                    ES_Timer_StopTimer(TURN_TIMER);
+
+                    ES_Timer_StopTimer(ADJUST_TIMER); // no stale timeout later
+                    ES_Timer_StopTimer(TURN_TIMER); // no stale timeout later
+
                     break;
                 default:
                     break;
             }
             break;
+            
         case Corner:
             switch (ThisEvent.EventType) {
                 case ES_ENTRY:

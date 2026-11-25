@@ -225,11 +225,3 @@ void pivotLeftFR(int speed) {
     runMotor(3, speed * 2, 0);          // BL: reverse, twice as fast
     runMotor(4, speed, 1);              // BR: forward
 }
-void pivotCounterClockwiseFL(int speed) {
-    if (speed > 500) speed = 500;
-
-    runMotor(1, 0, 0);           // FL: stopped (pivot)
-    runMotor(2, speed * 2, 1);   // FR: opposite direction
-    runMotor(3, speed, 0);       // BL: opposite direction
-    runMotor(4, speed, 1);       // BR: opposite direction
-}

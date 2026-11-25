@@ -164,7 +164,7 @@ ES_Event RunTopLevelHSM(ES_Event ThisEvent) {
                 //InitTemplateSubHSM(); on cross,
                 //InitTemplateSubHSM(); recovery
                 //InitTemplateSubHSM();drive forward
-
+                //Spindexer_Start();   
                 // now put the machine into the actual initial state
                 nextState = DriveState; // <- change this to correct state
                 makeTransition = TRUE;
@@ -179,6 +179,8 @@ ES_Event RunTopLevelHSM(ES_Event ThisEvent) {
 
                 case ES_ENTRY:
                     forward(900);
+                    
+                    
                     break;
                 case FR_TAPE:
                     nextState = OnLineState;
@@ -222,7 +224,7 @@ ES_Event RunTopLevelHSM(ES_Event ThisEvent) {
             ThisEvent = RunBumpedSubHSM(ThisEvent);
             switch (ThisEvent.EventType) {
                 case ES_ENTRY:
-
+                    Spindexer_Start();
                     break;
 
               
@@ -231,6 +233,10 @@ ES_Event RunTopLevelHSM(ES_Event ThisEvent) {
                     makeTransition = TRUE;
                     ThisEvent.EventType = ES_NO_EVENT;
 
+                    break;
+                case ES_EXIT:
+                    Spindexer_Stop();
+                    Flywheel_Stop();
                     break;
                 default:
                     break;

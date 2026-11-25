@@ -16,6 +16,9 @@ void main(void)
     bumpers_Init();
     IRSensor_Init();
     Solenoid_Init();
+    Flywheel_Init();
+    Spindexer_Init();
+
     printf("Starting ES Framework Template\r\n");
     printf("using the 2nd Generation Events & Services Framework\r\n");
 

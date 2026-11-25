@@ -33,6 +33,7 @@
 #include "TemplateHSM.h"
 #include "BumpedSubHSM.h"
 #include "Motor.h"
+#include "solenoidTest.h"
 
 /*******************************************************************************
  * MODULE #DEFINES                                                             *
@@ -43,7 +44,7 @@ typedef enum {
     AimState,
 
     ArmedState,
-    ShootState,
+
 
 } TemplateSubHSMState_t;
 
@@ -52,7 +53,7 @@ static const char *StateNames[] = {
     "BackUpState",
     "AimState",
     "ArmedState"
-    "ShootState",
+
 
 };
 
@@ -136,70 +137,70 @@ ES_Event RunBumpedSubHSM(ES_Event ThisEvent) {
             }
             break;
         case BackUpState:
+
             switch (ThisEvent.EventType) {
                 case ES_ENTRY:
-                    ES_Timer_InitTimer(ADJUST_TIMER, 1000);
+                    printf("backing up \n");
+                    ES_Timer_InitTimer(ADJUST_TIMER, 2000);
                     backward(1000);
-                    //start reving the flywheel
+
+
                     break;
-                case FR_BUMP_LOST:
-                    nextState = AimState;
-                    makeTransition = TRUE;
-                    ThisEvent.EventType = ES_NO_EVENT;
-                    break;
-                case FL_BUMP_LOST:
-                    nextState = AimState;
-                    makeTransition = TRUE;
-                    ThisEvent.EventType = ES_NO_EVENT;
-                    break;
-                case ES_TIMEOUT:
-                    forward(1000);
-                    backBlocked = TRUE;
-                    break;
-                case BR_BUMP_LOST:
-                    nextState = AimState;
-                    makeTransition = TRUE;
-                    ThisEvent.EventType = ES_NO_EVENT;
-                    break;
-                case BL_BUMP_LOST:
-                    nextState = AimState;
+                case BUMP_LOST:
+                    nextState = ArmedState;
                     makeTransition = TRUE;
                     ThisEvent.EventType = ES_NO_EVENT;
                     break;
 
+                case ES_TIMEOUT:
+                    forward(1000);
+                    backBlocked = TRUE;
+                    break;
+
+                case ES_EXIT:
+                    ES_Timer_StopTimer(ADJUST_TIMER);
+                    printf("left back up state \n");
+                    break;
 
             }
             break;
         case AimState:
             switch (ThisEvent.EventType) {
                 case ES_ENTRY:
-                    turnRight(800);
+                    turnRight(900);
                     break;
-                    //                case IR above a certain threshold:
-                    //                    nextState = ArmedState;
-                    //                    makeTransition = TRUE;
-                    //
-                    //                    ThisEvent.EventType = ES_NO_EVENT;
-                    //
-                    //                    break;
+                case IR_PEAK:
+                    nextState = ArmedState;
+                    makeTransition = TRUE;
+
+                    ThisEvent.EventType = ES_NO_EVENT;
+
+                    break;
 
             }
 
         case ArmedState: // in the first state, replace this with correct names
             switch (ThisEvent.EventType) {
+
                 case ES_NO_EVENT:
+
                     break;
                 case ES_ENTRY:
-                    ES_Timer_InitTimer(ADJUST_TIMER, 5000);
+                    turnRight(1000);
+                                        Spindexer_Start();
 
-                    //FIRE balls for 5 seconds
+                    ES_Timer_InitTimer(ADJUST_TIMER, 6000);
+                    Flywheel_Start();
                     break;
                 case ES_TIMEOUT:
+                    
                     ThisEvent.EventType = SHOT;
-                    makeTransition = TRUE;
-                    ThisEvent.EventType = ES_NO_EVENT;
-                    break;
+                    //makeTransition = TRUE;
 
+                    break;
+                case ES_EXIT:
+                    ES_Timer_StopTimer(ADJUST_TIMER);
+                    break;
             }
             break;
         default: // all unhandled states fall into here

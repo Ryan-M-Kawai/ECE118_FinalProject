@@ -260,7 +260,7 @@ ES_Event RunPerimeterSubHSM(ES_Event ThisEvent) {
         case Corner:
             switch (ThisEvent.EventType) {
                 case ES_ENTRY:
-                    pivotRightFR(800); //ES_Timer_InitTimer(ADJUST_TIMER, 1000);
+                    pivotRightFR(500); //ES_Timer_InitTimer(ADJUST_TIMER, 1000);
                     ES_Timer_InitTimer(ADJUST_TIMER, 2000);
                     break;
 

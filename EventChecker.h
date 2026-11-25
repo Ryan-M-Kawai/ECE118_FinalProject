@@ -62,13 +62,15 @@ uint8_t IR_Changed_BL(void);
 uint8_t IR_Changed_FR(void);
 uint8_t IR_Changed_MR(void);
 uint8_t IR_Changed_BR(void);
-uint8_t IR_Changed_All(void);
 
 uint8_t BL_Bumper(void);
 uint8_t BR_Bumper(void);
 uint8_t FL_Bumper(void);
 uint8_t FR_Bumper(void);
 uint8_t check_bumpers(void);
+uint8_t Beacon_Detector(void);
+uint8_t Beacon_Detector2(void);
+
 /**
  * @Function TemplateCheckBattery(void)
  * @param none

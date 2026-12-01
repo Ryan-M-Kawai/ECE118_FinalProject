@@ -47,7 +47,7 @@
 #define IR_SENSOR_PIN_FR AD_PORTV5
 #define IR_SENSOR_PIN_BR AD_PORTV7
 #define IR_SENSOR_PIN_MR AD_PORTV8
-#define IR_SENSOR_PIN_M AD_PORTW3
+//#define IR_SENSOR_PIN_M AD_PORTW3
 
 #define IR_THRESH_HIGH 600   // must reach this to count as "above"
 #define IR_THRESH_LOW   400   // must drop below this to count as "below"
@@ -59,7 +59,15 @@
 #define BR_BUMPER_PIN AD_PORTW6
 #define BL_BUMPER_PIN AD_PORTW8
 
-#define BEACON_PIN AD_PORTW4
+#define ARM_RISE  40 
+#define BEACON_SAMPLES  5
+#define PEAK_MIN      100   // ignore "peaks" in the noise floor
+#define PEAK_DROP      15 
+#define SWEEP_MS      2500   // tune: time for the robot to spin >= 360 degrees at your turn speed
+#define PEAK_TOL        10  
+#define BEACON_PIN AD_PORTW3
+
+
 
 #define BUMPER_HIGH 800
 #define BUMPER_LOW 200
@@ -327,38 +335,38 @@ uint8_t IR_Changed_BR(void) {
 
     return returnVal;
 }
-
-uint8_t IR_Changed_Center(void) {
-    static unsigned char onTape = 0; // assume off tape at boot
-    ES_Event thisEvent;
-    uint8_t returnVal = FALSE;
-
-    unsigned int irCurr = AD_ReadADPin(IR_SENSOR_PIN_M);
-    if (irCurr > 1023) return FALSE; // ERROR (pin not active)
-
-    if (!onTape && irCurr >= IR_THRESH_HIGH) {
-        onTape = 1;
-        thisEvent.EventType = CENTER_TAPE;
-        returnVal = TRUE;
-#ifndef EVENTCHECKER_TEST
-        PostTemplateService(thisEvent);
-#else
-        SaveEvent(thisEvent);
-#endif
-    } else if (onTape && irCurr < IR_THRESH_LOW) {
-        onTape = 0;
-        thisEvent.EventType = CENTER_TAPE_LOST;
-
-        returnVal = TRUE;
-#ifndef EVENTCHECKER_TEST
-        PostTemplateService(thisEvent);
-#else
-        SaveEvent(thisEvent);
-#endif
-    }
-
-    return returnVal;
-}
+//
+//uint8_t IR_Changed_Center(void) {
+//    static unsigned char onTape = 0; // assume off tape at boot
+//    ES_Event thisEvent;
+//    uint8_t returnVal = FALSE;
+//
+//    unsigned int irCurr = AD_ReadADPin(IR_SENSOR_PIN_M);
+//    if (irCurr > 1023) return FALSE; // ERROR (pin not active)
+//
+//    if (!onTape && irCurr >= IR_THRESH_HIGH) {
+//        onTape = 1;
+//        thisEvent.EventType = CENTER_TAPE;
+//        returnVal = TRUE;
+//#ifndef EVENTCHECKER_TEST
+//        PostTemplateService(thisEvent);
+//#else
+//        SaveEvent(thisEvent);
+//#endif
+//    } else if (onTape && irCurr < IR_THRESH_LOW) {
+//        onTape = 0;
+//        thisEvent.EventType = CENTER_TAPE_LOST;
+//
+//        returnVal = TRUE;
+//#ifndef EVENTCHECKER_TEST
+//        PostTemplateService(thisEvent);
+//#else
+//        SaveEvent(thisEvent);
+//#endif
+//    }
+//
+//    return returnVal;
+//}
 
 uint8_t FR_Bumper(void) {
     static int prev = 0;
@@ -550,11 +558,12 @@ uint8_t Beacon_Detector2(void) {
     int sum = 0;
     for (int i = 0; i < 5; i++) {
         sum += samples[i];
+        printf("IR AD VALUE: %d \n", curr);
     }
     int currAvg = sum / 5;
     if (currAvg >= BUMPER_HIGH) {
         thisEvent.EventType = IR_PEAK;
-        thisEvent.EventParam = 0;
+
 
 #ifndef EVENTCHECKER_TEST
         PostTemplateService(thisEvent);
@@ -567,54 +576,108 @@ uint8_t Beacon_Detector2(void) {
 
 }
 
+static uint8_t scanning = FALSE;
+static uint8_t scanReset = TRUE;
+
+// Call with TRUE on entry to the spin state, FALSE on exit.
+
+void Beacon_SetScanning(uint8_t on) {
+    scanning = on;
+    scanReset = TRUE;
+}
 uint8_t Beacon_Detector(void) {
-
-    static int samples[5] = {0};
-    static int prevAvg = 0;
+    static int samples[BEACON_SAMPLES] = {0};
     static uint8_t index = 0;
-    static uint8_t initialized = FALSE;
-
+    static int bestMax = 0;
+    static uint32_t sweepStart = 0;
+    static uint8_t sweeping = TRUE, peakPosted = FALSE;
     ES_Event thisEvent;
 
-    // Read ADC
-    int curr = AD_ReadADPin(BEACON_PIN);
+    int raw = (int) AD_ReadADPin(BEACON_PIN);
 
-    // Add new sample to moving average buffer
-    samples[index] = curr;
-    index = (index + 1) % 5;
-
-    // Calculate average
-    int sum = 0;
-
-    for (int i = 0; i < 5; i++) {
-        sum += samples[i];
+    if (scanReset) {                       // new spin: flush filter and tracking
+        for (int i = 0; i < BEACON_SAMPLES; i++) samples[i] = raw;
+        bestMax = 0;
+        sweepStart = ES_Timer_GetTime();
+        sweeping = TRUE;
+        peakPosted = FALSE;
+        scanReset = FALSE;
     }
 
-    int currAvg = sum / 5;
+    samples[index] = raw;
+    index = (index + 1) % BEACON_SAMPLES;
+    int sum = 0;
+    for (int i = 0; i < BEACON_SAMPLES; i++) sum += samples[i];
+    int currAvg = sum / BEACON_SAMPLES;
 
-    // Initialize previous average
-    if (!initialized) {
-        prevAvg = currAvg;
-        initialized = TRUE;
+    if (!scanning || peakPosted) return FALSE;
+
+    // Phase 1: sweep, record the highest 5-sample average
+    if (sweeping) {
+        if (currAvg > bestMax) bestMax = currAvg;
+        if ((ES_Timer_GetTime() - sweepStart) >= SWEEP_MS) {
+            sweeping = FALSE;
+        }
         return FALSE;
     }
 
-    // Detect first decrease in filtered ADC reading
-    printf("currAvg %c", currAvg);
-    printf("prevAvg %c", prevAvg);
-    if (currAvg < prevAvg) {
-
+    // Phase 2: fire when the average gets back up to the recorded max
+    if (currAvg >= (bestMax - PEAK_TOL)) {
+        peakPosted = TRUE;
         thisEvent.EventType = IR_PEAK;
-        thisEvent.EventParam = 0;
-
+        thisEvent.EventParam = currAvg;
 #ifndef EVENTCHECKER_TEST
         PostTemplateService(thisEvent);
 #else
         SaveEvent(thisEvent);
 #endif
-
         return TRUE;
     }
+    return FALSE;
+}
+
+uint8_t Beacon_OffCourseDetector(void) {
+    static int samples[BEACON_SAMPLES];
+    static uint8_t index = 0;
+    static uint8_t initialized = FALSE;
+    static int prevAvg = 0;
+    static uint8_t dropping = FALSE;    // latch: one event per drop
+    ES_Event thisEvent;
+
+    int raw = (int) AD_ReadADPin(BEACON_PIN);
+
+    if (!initialized) {                 // fill the filter on first call
+        for (int i = 0; i < BEACON_SAMPLES; i++) samples[i] = raw;
+        prevAvg = raw;
+        initialized = TRUE;
+        return FALSE;
+    }
+
+    samples[index] = raw;
+    index = (index + 1) % BEACON_SAMPLES;
+    int sum = 0;
+    for (int i = 0; i < BEACON_SAMPLES; i++) sum += samples[i];
+    int currAvg = sum / BEACON_SAMPLES;
+
+    uint8_t returnVal = FALSE;
+
+    if (currAvg < (prevAvg - 5)) {
+        if (!dropping) {                // only post on the transition into "dropping"
+            dropping = TRUE;
+            thisEvent.EventType = OFF_COURSE;
+            returnVal = TRUE;
+#ifndef EVENTCHECKER_TEST
+            PostTemplateService(thisEvent);
+#else
+            SaveEvent(thisEvent);
+#endif
+        }
+    } else {
+        dropping = FALSE;               // reading steady or rising again, re-arm
+    }
+
+    prevAvg = currAvg;
+    return returnVal;
 }
 /* 
  * The Test Harness for the event checkers is conditionally compiled using

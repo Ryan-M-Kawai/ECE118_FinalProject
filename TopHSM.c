@@ -37,6 +37,7 @@
 #include "Motor.h"
 #include "solenoidTest.h"
 #include "PerimeterSubHSM.h"
+#include "FindOppSubHSM.h"
 #include "stdio.h"
 ///*******************************************************************************
 // * PRIVATE #DEFINES                                                            *
@@ -54,6 +55,7 @@ typedef enum {
     DriveState,
     OnLineState,
     BumpedState,
+    findOpp
 
 } HSMState_t;
 
@@ -62,6 +64,7 @@ static const char *StateNames[] = {
     "DriveState",
     "OnLineState"
     "BumpedState",
+    "findOpp"
 };
 
 //
@@ -160,6 +163,7 @@ ES_Event RunTopLevelHSM(ES_Event ThisEvent) {
                 InitPerimeterSubHSM();
 
                 InitBumpedSubHSM();
+                InitFindOppSubHSM();
                 //InitTemplateSubHSM(); on perimeter, 
                 //InitTemplateSubHSM(); classify tape
                 //InitTemplateSubHSM(); on cross,
@@ -167,7 +171,7 @@ ES_Event RunTopLevelHSM(ES_Event ThisEvent) {
                 //InitTemplateSubHSM();drive forward
 
                 // now put the machine into the actual initial state
-                nextState = DriveState; // <- change this to correct state
+                nextState = findOpp; // <- change this to correct state
                 makeTransition = TRUE;
                 ThisEvent.EventType = ES_NO_EVENT;
 
@@ -179,18 +183,18 @@ ES_Event RunTopLevelHSM(ES_Event ThisEvent) {
             switch (ThisEvent.EventType) {
 
                 case ES_ENTRY:
-                    forward(900);
+                    //forward(900);
                     break;
-                case FR_TAPE:
+                case FR_TAPE_LOST:
                     nextState = OnLineState;
                     makeTransition = TRUE;
                     ThisEvent.EventType = ES_NO_EVENT;
 
                     break;
                 case FL_TAPE:
-                                 ES_Timer_InitTimer(TURN_TIMER, 4000);
-//                    pivotCounterClockwiseFL(500);
-                                 turnLeft(1000);
+                    ES_Timer_InitTimer(TURN_TIMER, 4000);
+                    //                    pivotCounterClockwiseFL(500);
+                    turnLeft(1000);
                     break;
                 case ES_EXIT:
                     printf("exited drive state\r\n");
@@ -223,6 +227,11 @@ ES_Event RunTopLevelHSM(ES_Event ThisEvent) {
                     makeTransition = TRUE;
                     ThisEvent.EventType = ES_NO_EVENT;
                     break;
+                case FIND_OPP:
+                    nextState = findOpp;
+                    makeTransition = TRUE;
+                    ThisEvent.EventType = ES_NO_EVENT;
+                    break;
                 default:
                     break;
 
@@ -241,7 +250,6 @@ ES_Event RunTopLevelHSM(ES_Event ThisEvent) {
                     nextState = DriveState;
                     makeTransition = TRUE;
                     ThisEvent.EventType = ES_NO_EVENT;
-
                     break;
                 case ES_EXIT:
                     Spindexer_Stop();
@@ -252,6 +260,28 @@ ES_Event RunTopLevelHSM(ES_Event ThisEvent) {
 
             }
             break;
+        case findOpp:
+            //findOpp run function
+            ThisEvent.EventType = RunFindOppSubHSM(ThisEvent);
+
+            switch (ThisEvent.EventType) {
+                case ES_ENTRY:
+                    Beacon_SetScanning(TRUE);
+                    turnRight(500);
+                    Spindexer_Start();
+                    Solenoid_Stop();
+                    break;
+                case IR_PEAK:
+                    strafeLeft(1000);
+                    break;
+                case ES_EXIT:
+                    Beacon_SetScanning(FALSE);
+                   
+                default:
+                    break;
+
+            }
+
         default: // all unhandled states fall into here
             break;
     } // end switch on Current State

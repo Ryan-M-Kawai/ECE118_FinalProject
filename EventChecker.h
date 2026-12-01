@@ -68,8 +68,10 @@ uint8_t BR_Bumper(void);
 uint8_t FL_Bumper(void);
 uint8_t FR_Bumper(void);
 uint8_t check_bumpers(void);
+void Beacon_SetScanning(uint8_t on);
 uint8_t Beacon_Detector(void);
 uint8_t Beacon_Detector2(void);
+uint8_t Beacon_OffCourseDetector(void);
 
 /**
  * @Function TemplateCheckBattery(void)

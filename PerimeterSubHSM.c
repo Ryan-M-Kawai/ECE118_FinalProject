@@ -55,6 +55,8 @@ typedef enum {
     Corner,
 
     ShootTower,
+    AfterShot,
+    ShotTwice,
 
 } PerimeterSubHSMState_t;
 static const char *StateNames[] = {
@@ -65,7 +67,8 @@ static const char *StateNames[] = {
     "Corner",
 
     "ShootTower",
-
+    "AfterShot",
+    "ShotTwice"
 };
 
 
@@ -114,7 +117,7 @@ uint8_t InitPerimeterSubHSM(void) {
 
     CurrentState = InitPSubState;
     returnEvent = RunPerimeterSubHSM(INIT_EVENT);
-
+    towersShot = 0;
     if (returnEvent.EventType == ES_NO_EVENT) {
         return TRUE;
     }
@@ -139,7 +142,6 @@ uint8_t InitPerimeterSubHSM(void) {
 ES_Event RunPerimeterSubHSM(ES_Event ThisEvent) {
     uint8_t makeTransition = FALSE; // use to flag transition
     PerimeterSubHSMState_t nextState; // <- change type to correct enum
-    printf("evt=%s\r\n", EventNames[ThisEvent.EventType]);
     ES_Tattle(); // trace call stack
 
     if (ThisEvent.EventType == FL_TAPE) flOn = TRUE;
@@ -159,9 +161,9 @@ ES_Event RunPerimeterSubHSM(ES_Event ThisEvent) {
 
                 // now put the machine into the actual initial state
                 nextState = Aligned;
+                towersShot = 0;
                 makeTransition = TRUE;
                 ThisEvent.EventType = ES_NO_EVENT;
-                printf("bat=%d\r\n", AD_ReadADPin(BAT_VOLTAGE));
 
             }
 
@@ -170,6 +172,7 @@ ES_Event RunPerimeterSubHSM(ES_Event ThisEvent) {
             switch (ThisEvent.EventType) {
 
                 case ES_ENTRY:
+
                     forwardRightBias(1000, 800);
                     break;
                 case FR_TAPE_LOST:
@@ -188,22 +191,19 @@ ES_Event RunPerimeterSubHSM(ES_Event ThisEvent) {
                     break;
                 default:
                     break;
-                    if (!frOn && !flOn && !mrOn) {
-                        ThisEvent.EventType = SHOT;
-                    }
+
+
             }
             break;
-
         case Adjust: // try right first, briefly
-
             switch (ThisEvent.EventType) {
                 case ES_ENTRY:
                     reallyLongTurn = FALSE;
                     longTurn = FALSE;
-                    turnLeft(900);
+                    turnLeft(850);
                     ES_Timer_InitTimer(ADJUST_TIMER, 500);
 
-                    ES_Timer_InitTimer(TURN_TIMER, 2000);
+                    ES_Timer_InitTimer(TURN_TIMER, 2500);
                     break;
                 case FR_TAPE: // found it going right
 
@@ -212,16 +212,22 @@ ES_Event RunPerimeterSubHSM(ES_Event ThisEvent) {
                         makeTransition = TRUE;
                         ThisEvent.EventType = ES_NO_EVENT;
                         break;
-
                     }
 
+                    //                    if (longTurn == TRUE && !mrOn) {
                     if (longTurn == TRUE) {
                         nextState = Corner;
+
                         makeTransition = TRUE;
                         ThisEvent.EventType = ES_NO_EVENT;
                         break;
                     }
 
+                    break;
+                case TOWER_DETECTED:
+                    nextState = ShootTower;
+                    makeTransition = TRUE;
+                    ThisEvent.EventType = ES_NO_EVENT;
                     break;
 
                 case ES_TIMEOUT:
@@ -233,7 +239,7 @@ ES_Event RunPerimeterSubHSM(ES_Event ThisEvent) {
 
                         case TURN_TIMER:
                             reallyLongTurn = TRUE;
-                            //                            onLineForALongTime = TRUE;
+                            onLineForALongTime = TRUE;
                             ThisEvent.EventType = SHOT;
                             break;
 
@@ -241,7 +247,6 @@ ES_Event RunPerimeterSubHSM(ES_Event ThisEvent) {
                             break;
                     }
                     break;
-
 
                 case ES_EXIT:
 
@@ -257,15 +262,25 @@ ES_Event RunPerimeterSubHSM(ES_Event ThisEvent) {
         case Corner:
             switch (ThisEvent.EventType) {
                 case ES_ENTRY:
-                    pivotRightFR(500); //ES_Timer_InitTimer(ADJUST_TIMER, 1000);
+                    pivotRightFR(500);
+                    //ES_Timer_InitTimer(ADJUST_TIMER, 1000);
                     break;
-
                 case MR_TAPE:
                     nextState = Aligned;
                     makeTransition = TRUE;
                     ThisEvent.EventType = ES_NO_EVENT;
                     break;
+                case MR_TAPE_LOST:
+                    nextState = Aligned;
+                    makeTransition = TRUE;
+                    ThisEvent.EventType = ES_NO_EVENT;
+                    break;
 
+                case FR_TAPE_LOST:
+                    nextState = Aligned;
+                    makeTransition = TRUE;
+                    ThisEvent.EventType = ES_NO_EVENT;
+                    break;
                 case ES_EXIT:
                     break;
                 default:
@@ -275,28 +290,81 @@ ES_Event RunPerimeterSubHSM(ES_Event ThisEvent) {
         case ShootTower:
             switch (ThisEvent.EventType) {
                 case ES_ENTRY:
-                    towersShot++;
-                    ES_Timer_InitTimer(ADJUST_TIMER, 3000);
-                    stopMotors();
-                    Solenoid_Start();
+                    strafeRight(1000);
+                    ES_Timer_InitTimer(ADJUST_TIMER, 850);
+                    ES_Timer_InitTimer(TURN_TIMER, 1000);
                     break;
                 case ES_TIMEOUT:
-                    nextState = Aligned;
-                    makeTransition = TRUE;
-                    ThisEvent.EventType = ES_NO_EVENT;
+                    
+                    if (ThisEvent.EventParam == ADJUST_TIMER) {
+                        stopMotors();
+                        Solenoid_Start();
+                        towersShot++;
+                       
+                        nextState = AfterShot; // was Adjust
+                        makeTransition = TRUE;
+                        ThisEvent.EventType = ES_NO_EVENT;
+                        //                        }
+                    }
                     break;
-//                case (towersShot == 2):
-//                    ThisEvent.EventType = FIND_OPP;
-//                    break;
                 case ES_EXIT:
+
                     ES_Timer_StopTimer(ADJUST_TIMER);
                     break;
-
+                default:
+                    break;
             }
-        default: // all unhandled states fall into here
-            break;
-    } // end switch on Current State
+            break; // <-- was missing
+        case AfterShot:
+            switch (ThisEvent.EventType) {
+                case ES_ENTRY:
+                    if (towersShot >= 2) {
+                        stopMotors();
+                        ES_Timer_InitTimer(ADJUST_TIMER, 500);
+                    } else {
+                        strafeForwardLeft(1000);
+                    }
+                    break;
+                case FR_TAPE: // back on the line
+                    if (towersShot < 2) {
+                        nextState = Aligned;
+                        makeTransition = TRUE;
+                        ThisEvent.EventType = ES_NO_EVENT;
+                    }
+                    break;
+                case ES_TIMEOUT:
+                    if (ThisEvent.EventParam == ADJUST_TIMER && towersShot >= 2) {
+                      
+                        ThisEvent.EventType = FIND_OPP;
+                    }
+                    break;
+                case ES_EXIT:
+                    Solenoid_Stop();
+                    ES_Timer_StopTimer(ADJUST_TIMER);
+                    break;
+                default:
+                    break;
+            }
 
+            break;
+        case ShotTwice:
+            switch (ThisEvent.EventType) {
+                case ES_ENTRY:
+                    ES_Timer_InitTimer(ADJUST_TIMER, 4000);
+
+                    break;
+                case ES_TIMEOUT:
+                    if (ThisEvent.EventParam == ADJUST_TIMER) {
+                        ThisEvent.EventType = FIND_OPP; // Top handles this
+                    }
+                case ES_EXIT:
+                    ES_Timer_StopTimer(ADJUST_TIMER); // no stale timeout if Top leaves early
+                    break;
+
+                default: // all unhandled states fall into here
+                    break;
+            } // end switch on Current State
+    }
 
     if (makeTransition == TRUE) { // making a state transition, send EXIT and ENTRY
         // recursively call the current state with an exit event

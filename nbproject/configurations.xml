@@ -36,8 +36,7 @@
       <itemPath>../ECE118/include/TopHSM.h</itemPath>
       <itemPath>../ECE118/include/ES_Configure.h</itemPath>
       <itemPath>../ECE118/include/PerimeterSubHSM.h</itemPath>
-      <itemPath>BumpedSubHSM.h</itemPath>
-      <itemPath>FindOppSubHSM.h</itemPath>
+      <itemPath>../ECE118/include/FindOppSubHSM.h</itemPath>
     </logicalFolder>
     <logicalFolder name="ExternalFiles"
                    displayName="Important Files"

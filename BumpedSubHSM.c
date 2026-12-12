@@ -41,8 +41,12 @@
 typedef enum {
     InitPstate,
     BackUpState,
-    AimState,
+    StrafeLeftState,
+    ForwardState,
+    TurnAndForwardState,
+    OppDetectedState,
 
+    StrafeOutState,
     ArmedState,
 
 
@@ -51,7 +55,12 @@ typedef enum {
 static const char *StateNames[] = {
     "InitPstate",
     "BackUpState",
-    "AimState",
+
+    "StrafeLeftState",
+    "ForwardState",
+    "TurnAndForwardState",
+    "OppDetectedState",
+    "StrafeOutState",
     "ArmedState"
 
 
@@ -140,65 +149,123 @@ ES_Event RunBumpedSubHSM(ES_Event ThisEvent) {
 
             switch (ThisEvent.EventType) {
                 case ES_ENTRY:
-                    printf("backing up \n");
-                    ES_Timer_InitTimer(ADJUST_TIMER, 2000);
+                    ES_Timer_InitTimer(BUMP_TIMER, 2000);
                     backward(1000);
 
 
                     break;
                 case BUMP_LOST:
-                    nextState = ArmedState;
+                    nextState = StrafeLeftState;
                     makeTransition = TRUE;
                     ThisEvent.EventType = ES_NO_EVENT;
                     break;
 
                 case ES_TIMEOUT:
+                    if (ThisEvent.EventParam == BUMP_TIMER) {
+                        forward(1000);
+                        break;
+                    }
                     forward(1000);
-                    backBlocked = TRUE;
+
                     break;
 
                 case ES_EXIT:
-                    ES_Timer_StopTimer(ADJUST_TIMER);
-                    printf("left back up state \n");
+                    ES_Timer_StopTimer(BUMP_TIMER);
                     break;
 
             }
             break;
-        case AimState:
+        case StrafeLeftState:
             switch (ThisEvent.EventType) {
                 case ES_ENTRY:
-                    turnRight(900);
+                    ES_Timer_InitTimer(BUMP_TIMER, 2000);
+                    strafeLeft(1000);
+
                     break;
-                case IR_PEAK:
-                    nextState = ArmedState;
+                case ES_TIMEOUT:
+                    if (ThisEvent.EventParam == BUMP_TIMER) {
+                        nextState = ForwardState;
+                        makeTransition = TRUE;
+                        ThisEvent.EventType = ES_NO_EVENT;
+                        break;
+                    }
+
+                    break;
+                case ES_EXIT:
+                    ES_Timer_StopTimer(BUMP_TIMER);
+                    break;
+            }
+            break;
+        case ForwardState:
+            switch (ThisEvent.EventType) {
+                case ES_ENTRY:
+                    forward(1000);
+                    ES_Timer_InitTimer(BUMP_TIMER, 1500);
+                    break;
+                case ES_TIMEOUT:
+                    if (ThisEvent.EventParam == BUMP_TIMER) {
+                        nextState = TurnAndForwardState;
+                        makeTransition = TRUE;
+                        ThisEvent.EventType = ES_NO_EVENT;
+                        break;
+                    }
+                    break;
+                case BUMP_DETECTED:
+                    nextState = StrafeLeftState;
                     makeTransition = TRUE;
-
                     ThisEvent.EventType = ES_NO_EVENT;
-
+                    break;
+                case ES_EXIT:
+                    ES_Timer_StopTimer(BUMP_TIMER);
                     break;
 
             }
+            break;
+        case TurnAndForwardState:
+            switch (ThisEvent.EventType) {
+                case ES_ENTRY:
+                    turnRight(1000);
+                    ES_Timer_InitTimer(BUMP_TIMER, 1000);
+                    break;
+                case ES_TIMEOUT:
+                    if (ThisEvent.EventParam == BUMP_TIMER) {
+                        forward(1000);
+                        break;
+                    }
 
+                    break;
+                case BUMP_DETECTED:
+                    nextState = StrafeLeftState;
+                    makeTransition = TRUE;
+                    ThisEvent.EventType = ES_NO_EVENT;
+                    break;
+                case ES_EXIT:
+                    ES_Timer_StopTimer(BUMP_TIMER);
+                    break;
+
+            }
+            break;
         case ArmedState: // in the first state, replace this with correct names
             switch (ThisEvent.EventType) {
 
                 case ES_NO_EVENT:
-                    
+
                     break;
                 case ES_ENTRY:
-                                        Flywheel_Start();
+                    Flywheel_Start();
 
                     turnRight(1000);
-                    ES_Timer_InitTimer(ADJUST_TIMER, 6000);
+                    ES_Timer_InitTimer(BUMP_TIMER, 6000);
                     break;
                 case ES_TIMEOUT:
-                    
-                    ThisEvent.EventType = SHOT;
-                    //makeTransition = TRUE;
-
+                    if (ThisEvent.EventParam == BUMP_TIMER) {
+                        ThisEvent.EventType = SHOT;
+                        //makeTransition = TRUE;
+                        break;
+                    }
                     break;
                 case ES_EXIT:
-                    ES_Timer_StopTimer(ADJUST_TIMER);
+                    ES_Timer_StopTimer(BUMP_TIMER);
                     break;
             }
             break;

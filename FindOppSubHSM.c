@@ -41,16 +41,21 @@
  ******************************************************************************/
 typedef enum {
     InitPSubState,
-    rotateState,
     strafeLeftState,
-    shootState,
+    rotateState,
+    ForwardState,
+    shootStateRight,
+    shootStateLeft,
 } TemplateSubHSMState_t;
 
 static const char *StateNames[] = {
     "InitPSubState",
-    "rotateState",
     "strafeLeftState",
-    "shootState",
+
+    "rotateState",
+    "ForwardState",
+    "shootStateRight",
+    "shootStateLeft",
 };
 
 
@@ -89,6 +94,7 @@ uint8_t InitFindOppSubHSM(void) {
     ES_Event returnEvent;
 
     CurrentState = InitPSubState;
+
     returnEvent = RunFindOppSubHSM(INIT_EVENT);
     if (returnEvent.EventType == ES_NO_EVENT) {
         return TRUE;
@@ -121,61 +127,151 @@ ES_Event RunFindOppSubHSM(ES_Event ThisEvent) {
         case InitPSubState: // If current state is initial Psedudo State
             if (ThisEvent.EventType == ES_INIT)// only respond to ES_Init
             {
-                nextState = rotateState;
+                nextState = strafeLeftState;
                 makeTransition = TRUE;
                 ThisEvent.EventType = ES_NO_EVENT;
             }
             break;
-
+        case strafeLeftState:
+            switch (ThisEvent.EventType) {
+                case ES_ENTRY:
+                    ES_Timer_InitTimer(ADJUST_TIMER, 3500);
+                    strafeLeft(1000);
+                    break;
+                case ES_TIMEOUT:
+                    if (ThisEvent.EventParam == ADJUST_TIMER) {
+                        nextState = rotateState;
+                        makeTransition = TRUE;
+                        ThisEvent.EventType = ES_NO_EVENT;
+                        break;
+                    }
+                    break;
+                case ES_EXIT:
+                    ES_Timer_StopTimer(ADJUST_TIMER);
+                    break;
+            }
+            break;
         case rotateState: // in the first state, replace this with correct names
             switch (ThisEvent.EventType) {
                 case ES_NO_EVENT:
                     break;
                 case ES_ENTRY:
+                    ES_Timer_InitTimer(ADJUST_TIMER, 20000);
                     Beacon_SetScanning(TRUE);
                     Spindexer_Start();
-                    turnRight(700);
+                    turnLeft(800);
                     break;
                 case IR_PEAK:
-                    nextState = strafeLeftState;
+                    nextState = ForwardState;
                     makeTransition = TRUE;
                     ThisEvent.EventType = ES_NO_EVENT;
                     break;
                 case ES_EXIT:
                     Beacon_SetScanning(FALSE);
                     stopMotors();
+                    ES_Timer_StopTimer(ADJUST_TIMER);
+                    break;
+
+
+                case ES_TIMEOUT:
+                    if (ThisEvent.EventParam == ADJUST_TIMER) {
+                        Flywheel_Start();
+                        nextState = strafeLeftState;
+                        makeTransition = TRUE;
+                        ThisEvent.EventType = ES_NO_EVENT;
+                        break;
+                    }
                     break;
                 default: // all unhandled events pass the event back up to the next level
                     break;
             }
             break;
-        case strafeLeftState:
+        case ForwardState:
             switch (ThisEvent.EventType) {
                 case ES_NO_EVENT:
                     break;
                 case ES_ENTRY:
-                    strafeLeft(1000);
+                    ES_Timer_InitTimer(ADJUST_TIMER, 6000);
+
+                    forward(1000);
                     break;
+                case ES_EXIT:
+                    ES_Timer_StopTimer(ADJUST_TIMER);
+                    break;
+
                 case OFF_COURSE:
                     nextState = rotateState;
                     makeTransition = TRUE;
                     ThisEvent.EventType = ES_NO_EVENT;
+                    break;
+                case BUMP_DETECTED:
+                    backward(1000);
+                    ES_Timer_InitTimer(ADJUST_TIMER, 500);
+
+                    break;
+                case ES_TIMEOUT:
+                    Flywheel_Start();
+                    nextState = shootStateRight;
+                    makeTransition = TRUE;
+                    ThisEvent.EventType = ES_NO_EVENT;
+                    break;
+
                 default:
                     break;
             }
-        case shootState:
+            break;
+        case shootStateRight:
             switch (ThisEvent.EventType) {
                 case ES_NO_EVENT:
+
                     break;
                 case ES_ENTRY:
+                    ES_Timer_InitTimer(ADJUST_TIMER, 5000);
+
                     Flywheel_Start();
+                    turnRight(500);
                     break;
-                case ES_EXIT:
-                    Flywheel_Stop();
+
+                case ES_TIMEOUT:
+                    if (ThisEvent.EventParam == ADJUST_TIMER) {
+                        ES_Timer_StopTimer(ADJUST_TIMER);
+
+                        nextState = shootStateLeft;
+                        makeTransition = TRUE;
+                        ThisEvent.EventType = ES_NO_EVENT;
+                        break;
+                    }
+
+                    break;
                 default: // all unhandled events pass the event back up to the next level
                     break;
             }
         default: // all unhandled states fall into here
+            break;
+        case shootStateLeft: // in the first state, replace this with correct names
+            switch (ThisEvent.EventType) {
+                case ES_NO_EVENT:
+                    break;
+                case ES_ENTRY:
+                    ES_Timer_InitTimer(ADJUST_TIMER, 2500);
+
+
+                    turnLeft(600);
+                    break;
+
+                case ES_TIMEOUT:
+                    if (ThisEvent.EventParam == ADJUST_TIMER) {
+                        ES_Timer_StopTimer(ADJUST_TIMER);
+                        nextState = shootStateRight;
+                        makeTransition = TRUE;
+                        ThisEvent.EventType = ES_NO_EVENT;
+                        break;
+                    }
+                    break;
+
+                default: // all unhandled events pass the event back up to the next level
+                    break;
+            }
             break;
     } // end switch on Current State
 

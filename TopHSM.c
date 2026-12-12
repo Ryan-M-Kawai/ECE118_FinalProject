@@ -52,6 +52,7 @@
 
 typedef enum {
     InitPState,
+    Spin,
     DriveState,
     OnLineState,
     BumpedState,
@@ -61,8 +62,9 @@ typedef enum {
 
 static const char *StateNames[] = {
     "InitPState",
+    "Spin",
     "DriveState",
-    "OnLineState"
+    "OnLineState",
     "BumpedState",
     "findOpp"
 };
@@ -156,36 +158,54 @@ ES_Event RunTopLevelHSM(ES_Event ThisEvent) {
         case InitPState: // If current state is initial Pseudo State
             if (ThisEvent.EventType == ES_INIT)// only respond to ES_Init
             {
-                // this is where you would put any actions associated with the
-                // transition from the initial pseudo-state into the actual
-                // initial state
-                // Initialize all sub-state machines
-                InitPerimeterSubHSM();
 
+                InitPerimeterSubHSM();
                 InitBumpedSubHSM();
                 InitFindOppSubHSM();
-                //InitTemplateSubHSM(); on perimeter, 
-                //InitTemplateSubHSM(); classify tape
-                //InitTemplateSubHSM(); on cross,
-                //InitTemplateSubHSM(); recovery
-                //InitTemplateSubHSM();drive forward
 
                 // now put the machine into the actual initial state
-                nextState = findOpp; // <- change this to correct state
+                 Spindexer_Start();
+                nextState = Spin; // <- change this to correct state
                 makeTransition = TRUE;
                 ThisEvent.EventType = ES_NO_EVENT;
 
             }
             break;
 
+        case Spin:
+            switch (ThisEvent.EventType) {
+                case ES_ENTRY:
+                    ES_Timer_InitTimer(TURN_TIMER, 8000);
+                    turnRight(900);
+                   
+                    Flywheel_Start();
 
+                    break;
+                case ES_TIMEOUT:
+                    if (ThisEvent.EventParam == TURN_TIMER) {
+                        nextState = DriveState;
+                        makeTransition = TRUE;
+                        ThisEvent.EventType = ES_NO_EVENT;
+                        break;
+                    }
+                    break;
+                case ES_EXIT:
+                    Flywheel_Stop();
+                    Spindexer_Stop();
+                    break;
+                default:
+                    break;
+
+            }
+            break;
         case DriveState:
             switch (ThisEvent.EventType) {
 
                 case ES_ENTRY:
-                    //forward(900);
+                    forward(1000);
+
                     break;
-                case FR_TAPE_LOST:
+                case FR_TAPE:
                     nextState = OnLineState;
                     makeTransition = TRUE;
                     ThisEvent.EventType = ES_NO_EVENT;
@@ -193,14 +213,17 @@ ES_Event RunTopLevelHSM(ES_Event ThisEvent) {
                     break;
                 case FL_TAPE:
                     ES_Timer_InitTimer(TURN_TIMER, 4000);
-                    //                    pivotCounterClockwiseFL(500);
+
                     turnLeft(1000);
                     break;
                 case ES_EXIT:
-                    printf("exited drive state\r\n");
                     break;
                 case ES_TIMEOUT:
-                    forward(900);
+                    if (ThisEvent.EventParam == TURN_TIMER) {
+                        forward(900);
+                        break;
+                    }
+
                     break;
                 case BUMP_DETECTED:
                     nextState = BumpedState;
@@ -214,7 +237,6 @@ ES_Event RunTopLevelHSM(ES_Event ThisEvent) {
 
 
         case OnLineState:
-
             ThisEvent = RunPerimeterSubHSM(ThisEvent);
             switch (ThisEvent.EventType) {
                 case SHOT:
@@ -232,6 +254,9 @@ ES_Event RunTopLevelHSM(ES_Event ThisEvent) {
                     makeTransition = TRUE;
                     ThisEvent.EventType = ES_NO_EVENT;
                     break;
+                case ES_EXIT:
+                    //Flywheel_Start();
+                    break;
                 default:
                     break;
 
@@ -242,9 +267,9 @@ ES_Event RunTopLevelHSM(ES_Event ThisEvent) {
             ThisEvent = RunBumpedSubHSM(ThisEvent);
             switch (ThisEvent.EventType) {
                 case ES_ENTRY:
-                    Spindexer_Start();
+                    //Spindexer_Start();
+                    // Flywheel_Start();
                     Solenoid_Stop();
-
                     break;
                 case SHOT:
                     nextState = DriveState;
@@ -253,8 +278,20 @@ ES_Event RunTopLevelHSM(ES_Event ThisEvent) {
                     break;
                 case ES_EXIT:
                     Spindexer_Stop();
-                    Flywheel_Stop();
+                    // Flywheel_Stop();
                     break;
+                    //                case BUMP_DETECTED:
+                    //                    nextState = BumpedState;
+                    //                    makeTransition = TRUE;
+                    //                    ThisEvent.EventType = ES_NO_EVENT;
+                    //                    break;
+                case FR_TAPE:
+                    nextState = OnLineState;
+                    makeTransition = TRUE;
+                    ThisEvent.EventType = ES_NO_EVENT;
+
+                    break;
+
                 default:
                     break;
 
@@ -262,21 +299,17 @@ ES_Event RunTopLevelHSM(ES_Event ThisEvent) {
             break;
         case findOpp:
             //findOpp run function
-            ThisEvent.EventType = RunFindOppSubHSM(ThisEvent);
+            ThisEvent = RunFindOppSubHSM(ThisEvent);
 
             switch (ThisEvent.EventType) {
                 case ES_ENTRY:
-                    Beacon_SetScanning(TRUE);
-                    turnRight(500);
-                    Spindexer_Start();
+                    //Beacon_SetScanning(TRUE);
                     Solenoid_Stop();
                     break;
-                case IR_PEAK:
-                    strafeLeft(1000);
-                    break;
+
                 case ES_EXIT:
                     Beacon_SetScanning(FALSE);
-                   
+
                 default:
                     break;
 

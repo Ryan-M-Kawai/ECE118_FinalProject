@@ -98,7 +98,34 @@
                     "include": "../../../ECE118/*",
                     "encoding": "ISO-8859-1"
                 },
-                ""
+                "statemachine/TopHSM.c",
+                "statemachine/TemplateHSM.c",
+                "statemachine/TemplateFSM.h",
+                "statemachine/TemplateFSM.c",
+                "statemachine/PerimeterSubHSM.c",
+                "statemachine/FindOppSubHSM.c",
+                "statemachine/BumpedSubHSM.h",
+                "statemachine/BumpedSubHSM.c",
+                "ES/ES_Queue.c",
+                "ES/ES_PostList.c",
+                "ES/ES_KeyboardInput.c",
+                "ES/ES_Framework.c",
+                "ES/ES_CheckEvents.c",
+                "ES/TemplateES_Main.c",
+                "ES/ES_Timers.c",
+                "ES/TemplateService.h",
+                "ES/ES_TattleTale.c",
+                "ES/TemplateService.c",
+                "resources/LED.c",
+                "resources/timers.c",
+                "resources/serial.c",
+                "resources/IO_Ports.c",
+                "resources/roach.c",
+                "resources/bumpers.c",
+                "resources/RC_Servo.c",
+                "resources/BOARD.c",
+                "resources/AD.c",
+                "resources/pwm.c"
             ]
         }
     ]

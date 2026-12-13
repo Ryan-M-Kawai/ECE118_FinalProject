@@ -26,8 +26,9 @@
       <itemPath>../../../ECE118/include/roach.h</itemPath>
       <itemPath>../../../ECE118/include/serial.h</itemPath>
       <itemPath>../../../ECE118/include/timers.h</itemPath>
-      <itemPath>TemplateFSM.h</itemPath>
-      <itemPath>TemplateService.h</itemPath>
+      <itemPath>statemachine/BumpedSubHSM.h</itemPath>
+      <itemPath>statemachine/TemplateFSM.h</itemPath>
+      <itemPath>ES/TemplateService.h</itemPath>
       <itemPath>../ECE118/tape_detector.h</itemPath>
       <itemPath>../ECE118/include/Motor.h</itemPath>
       <itemPath>../ECE118/include/bumpers.h</itemPath>
@@ -51,35 +52,35 @@
     <logicalFolder name="SourceFiles"
                    displayName="Source Files"
                    projectFiles="true">
-      <itemPath>AD.c</itemPath>
-      <itemPath>BOARD.c</itemPath>
-      <itemPath>ES_CheckEvents.c</itemPath>
-      <itemPath>ES_Framework.c</itemPath>
-      <itemPath>ES_KeyboardInput.c</itemPath>
-      <itemPath>ES_PostList.c</itemPath>
-      <itemPath>ES_Queue.c</itemPath>
-      <itemPath>ES_TattleTale.c</itemPath>
-      <itemPath>ES_Timers.c</itemPath>
-      <itemPath>IO_Ports.c</itemPath>
-      <itemPath>LED.c</itemPath>
-      <itemPath>RC_Servo.c</itemPath>
+      <itemPath>resources/AD.c</itemPath>
+      <itemPath>resources/BOARD.c</itemPath>
+      <itemPath>ES/ES_CheckEvents.c</itemPath>
+      <itemPath>ES/ES_Framework.c</itemPath>
+      <itemPath>ES/ES_KeyboardInput.c</itemPath>
+      <itemPath>ES/ES_PostList.c</itemPath>
+      <itemPath>ES/ES_Queue.c</itemPath>
+      <itemPath>ES/ES_TattleTale.c</itemPath>
+      <itemPath>ES/ES_Timers.c</itemPath>
+      <itemPath>resources/IO_Ports.c</itemPath>
+      <itemPath>resources/LED.c</itemPath>
+      <itemPath>resources/RC_Servo.c</itemPath>
       <itemPath>newmainXC16.c</itemPath>
-      <itemPath>pwm.c</itemPath>
-      <itemPath>roach.c</itemPath>
-      <itemPath>serial.c</itemPath>
-      <itemPath>timers.c</itemPath>
-      <itemPath>TemplateES_Main.c</itemPath>
-      <itemPath>TemplateFSM.c</itemPath>
-      <itemPath>TemplateService.c</itemPath>
+      <itemPath>resources/pwm.c</itemPath>
+      <itemPath>resources/roach.c</itemPath>
+      <itemPath>resources/serial.c</itemPath>
+      <itemPath>resources/timers.c</itemPath>
+      <itemPath>ES/TemplateES_Main.c</itemPath>
+      <itemPath>statemachine/TemplateFSM.c</itemPath>
+      <itemPath>ES/TemplateService.c</itemPath>
       <itemPath>../../../ECE118/tape_detector.c</itemPath>
       <itemPath>Motor.c</itemPath>
       <itemPath>../ECE118/bumpers.c</itemPath>
       <itemPath>solenoidTest.c</itemPath>
-      <itemPath>TopHSM.c</itemPath>
+      <itemPath>statemachine/TopHSM.c</itemPath>
       <itemPath>EventChecker.c</itemPath>
-      <itemPath>PerimeterSubHSM.c</itemPath>
-      <itemPath>BumpedSubHSM.c</itemPath>
-      <itemPath>FindOppSubHSM.c</itemPath>
+      <itemPath>statemachine/PerimeterSubHSM.c</itemPath>
+      <itemPath>statemachine/BumpedSubHSM.c</itemPath>
+      <itemPath>statemachine/FindOppSubHSM.c</itemPath>
     </logicalFolder>
   </logicalFolder>
   <sourceRootList>
@@ -162,7 +163,7 @@
         <property key="exclude-floating-point" value="false"/>
         <property key="expand-pragma-config" value="false"/>
         <property key="extra-include-directories"
-                  value="..\ECE118\include;..\ECE118\templates;..\ECE118\src"/>
+                  value=".;..\ECE118\include;..\ECE118\templates;..\ECE118\src"/>
         <property key="generate-16-bit-code" value="false"/>
         <property key="generate-micro-compressed-code" value="false"/>
         <property key="isolate-each-function" value="false"/>

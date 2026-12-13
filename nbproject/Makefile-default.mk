@@ -51,7 +51,7 @@ OBJECTDIR=build/${CND_CONF}/${IMAGE_TYPE}
 DISTDIR=dist/${CND_CONF}/${IMAGE_TYPE}
 
 # Source Files Quoted if spaced
-SOURCEFILES_QUOTED_IF_SPACED=resources/AD.c resources/BOARD.c ES/ES_CheckEvents.c ES/ES_Framework.c ES/ES_KeyboardInput.c ES/ES_PostList.c ES/ES_Queue.c ES/ES_TattleTale.c ES/ES_Timers.c resources/IO_Ports.c resources/LED.c resources/RC_Servo.c resources/pwm.c resources/roach.c resources/serial.c resources/timers.c ES/TemplateES_Main.c statemachine/TemplateFSM.c ES/TemplateService.c ../../../ECE118/tape_detector.c Motor.c ../ECE118/bumpers.c solenoidTest.c statemachine/TopHSM.c EventChecker.c statemachine/PerimeterSubHSM.c statemachine/BumpedSubHSM.c statemachine/FindOppSubHSM.c
+SOURCEFILES_QUOTED_IF_SPACED=resources/AD.c resources/BOARD.c ES/ES_CheckEvents.c ES/ES_Framework.c ES/ES_KeyboardInput.c ES/ES_PostList.c ES/ES_Queue.c ES/ES_TattleTale.c ES/ES_Timers.c resources/IO_Ports.c resources/LED.c resources/RC_Servo.c resources/pwm.c resources/roach.c resources/serial.c resources/timers.c TemplateES_Main.c statemachine/TemplateFSM.c ES/TemplateService.c ../../../ECE118/tape_detector.c Motor.c ../ECE118/bumpers.c solenoidTest.c statemachine/TopHSM.c EventChecker.c statemachine/PerimeterSubHSM.c statemachine/BumpedSubHSM.c statemachine/FindOppSubHSM.c
 
 # Object Files Quoted if spaced
 OBJECTFILES_QUOTED_IF_SPACED=${OBJECTDIR}/AD.o ${OBJECTDIR}/BOARD.o ${OBJECTDIR}/ES_CheckEvents.o ${OBJECTDIR}/ES_Framework.o ${OBJECTDIR}/ES_KeyboardInput.o ${OBJECTDIR}/ES_PostList.o ${OBJECTDIR}/ES_Queue.o ${OBJECTDIR}/ES_TattleTale.o ${OBJECTDIR}/ES_Timers.o ${OBJECTDIR}/IO_Ports.o ${OBJECTDIR}/LED.o ${OBJECTDIR}/RC_Servo.o ${OBJECTDIR}/pwm.o ${OBJECTDIR}/roach.o ${OBJECTDIR}/serial.o ${OBJECTDIR}/timers.o ${OBJECTDIR}/TemplateES_Main.o ${OBJECTDIR}/TemplateFSM.o ${OBJECTDIR}/TemplateService.o ${OBJECTDIR}/_ext/6989536/tape_detector.o ${OBJECTDIR}/Motor.o ${OBJECTDIR}/_ext/2123729024/bumpers.o ${OBJECTDIR}/solenoidTest.o ${OBJECTDIR}/TopHSM.o ${OBJECTDIR}/EventChecker.o ${OBJECTDIR}/PerimeterSubHSM.o ${OBJECTDIR}/BumpedSubHSM.o ${OBJECTDIR}/FindOppSubHSM.o
@@ -61,7 +61,7 @@ POSSIBLE_DEPFILES=${OBJECTDIR}/AD.o.d ${OBJECTDIR}/BOARD.o.d ${OBJECTDIR}/ES_Che
 OBJECTFILES=${OBJECTDIR}/AD.o ${OBJECTDIR}/BOARD.o ${OBJECTDIR}/ES_CheckEvents.o ${OBJECTDIR}/ES_Framework.o ${OBJECTDIR}/ES_KeyboardInput.o ${OBJECTDIR}/ES_PostList.o ${OBJECTDIR}/ES_Queue.o ${OBJECTDIR}/ES_TattleTale.o ${OBJECTDIR}/ES_Timers.o ${OBJECTDIR}/IO_Ports.o ${OBJECTDIR}/LED.o ${OBJECTDIR}/RC_Servo.o ${OBJECTDIR}/pwm.o ${OBJECTDIR}/roach.o ${OBJECTDIR}/serial.o ${OBJECTDIR}/timers.o ${OBJECTDIR}/TemplateES_Main.o ${OBJECTDIR}/TemplateFSM.o ${OBJECTDIR}/TemplateService.o ${OBJECTDIR}/_ext/6989536/tape_detector.o ${OBJECTDIR}/Motor.o ${OBJECTDIR}/_ext/2123729024/bumpers.o ${OBJECTDIR}/solenoidTest.o ${OBJECTDIR}/TopHSM.o ${OBJECTDIR}/EventChecker.o ${OBJECTDIR}/PerimeterSubHSM.o ${OBJECTDIR}/BumpedSubHSM.o ${OBJECTDIR}/FindOppSubHSM.o
 
 # Source Files
-SOURCEFILES=resources/AD.c resources/BOARD.c ES/ES_CheckEvents.c ES/ES_Framework.c ES/ES_KeyboardInput.c ES/ES_PostList.c ES/ES_Queue.c ES/ES_TattleTale.c ES/ES_Timers.c resources/IO_Ports.c resources/LED.c resources/RC_Servo.c resources/pwm.c resources/roach.c resources/serial.c resources/timers.c ES/TemplateES_Main.c statemachine/TemplateFSM.c ES/TemplateService.c ../../../ECE118/tape_detector.c Motor.c ../ECE118/bumpers.c solenoidTest.c statemachine/TopHSM.c EventChecker.c statemachine/PerimeterSubHSM.c statemachine/BumpedSubHSM.c statemachine/FindOppSubHSM.c
+SOURCEFILES=resources/AD.c resources/BOARD.c ES/ES_CheckEvents.c ES/ES_Framework.c ES/ES_KeyboardInput.c ES/ES_PostList.c ES/ES_Queue.c ES/ES_TattleTale.c ES/ES_Timers.c resources/IO_Ports.c resources/LED.c resources/RC_Servo.c resources/pwm.c resources/roach.c resources/serial.c resources/timers.c TemplateES_Main.c statemachine/TemplateFSM.c ES/TemplateService.c ../../../ECE118/tape_detector.c Motor.c ../ECE118/bumpers.c solenoidTest.c statemachine/TopHSM.c EventChecker.c statemachine/PerimeterSubHSM.c statemachine/BumpedSubHSM.c statemachine/FindOppSubHSM.c
 
 
 
@@ -197,11 +197,11 @@ ${OBJECTDIR}/timers.o: resources/timers.c  .generated_files/flags/default/59289d
 	@${RM} ${OBJECTDIR}/timers.o 
 	${MP_CC}  $(MP_EXTRA_CC_PRE) -g -D__DEBUG   -fframe-base-loclist  -x c -c -mprocessor=$(MP_PROCESSOR_OPTION)  -O0 -fno-common -I"../ECE118/include" -I"../ECE118/templates" -I"../ECE118/src" -MP -MMD -MF "${OBJECTDIR}/timers.o.d" -o ${OBJECTDIR}/timers.o resources/timers.c    -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -mdfp="${DFP_DIR}"  
 	
-${OBJECTDIR}/TemplateES_Main.o: ES/TemplateES_Main.c  .generated_files/flags/default/de56d79e4e1472d6b70e048415c0a959f50c5d53 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
+${OBJECTDIR}/TemplateES_Main.o: TemplateES_Main.c  .generated_files/flags/default/de56d79e4e1472d6b70e048415c0a959f50c5d53 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
 	@${MKDIR} "${OBJECTDIR}" 
 	@${RM} ${OBJECTDIR}/TemplateES_Main.o.d 
 	@${RM} ${OBJECTDIR}/TemplateES_Main.o 
-	${MP_CC}  $(MP_EXTRA_CC_PRE) -g -D__DEBUG   -fframe-base-loclist  -x c -c -mprocessor=$(MP_PROCESSOR_OPTION)  -O0 -fno-common -I"../ECE118/include" -I"../ECE118/templates" -I"../ECE118/src" -MP -MMD -MF "${OBJECTDIR}/TemplateES_Main.o.d" -o ${OBJECTDIR}/TemplateES_Main.o ES/TemplateES_Main.c    -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -mdfp="${DFP_DIR}"  
+	${MP_CC}  $(MP_EXTRA_CC_PRE) -g -D__DEBUG   -fframe-base-loclist  -x c -c -mprocessor=$(MP_PROCESSOR_OPTION)  -O0 -fno-common -I"../ECE118/include" -I"../ECE118/templates" -I"../ECE118/src" -MP -MMD -MF "${OBJECTDIR}/TemplateES_Main.o.d" -o ${OBJECTDIR}/TemplateES_Main.o TemplateES_Main.c    -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -mdfp="${DFP_DIR}"
 	
 ${OBJECTDIR}/TemplateFSM.o: statemachine/TemplateFSM.c  .generated_files/flags/default/3a6fed47eae9d89eaa649910f58cc15ce94104b8 .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
 	@${MKDIR} "${OBJECTDIR}" 
@@ -366,11 +366,11 @@ ${OBJECTDIR}/timers.o: resources/timers.c  .generated_files/flags/default/157feb
 	@${RM} ${OBJECTDIR}/timers.o 
 	${MP_CC}  $(MP_EXTRA_CC_PRE)  -g -x c -c -mprocessor=$(MP_PROCESSOR_OPTION)  -O0 -fno-common -I"../ECE118/include" -I"../ECE118/templates" -I"../ECE118/src" -MP -MMD -MF "${OBJECTDIR}/timers.o.d" -o ${OBJECTDIR}/timers.o resources/timers.c    -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -mdfp="${DFP_DIR}"  
 	
-${OBJECTDIR}/TemplateES_Main.o: ES/TemplateES_Main.c  .generated_files/flags/default/f6532fb6931c0ba5c23b0005aaadc9cbf5b091cd .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
+${OBJECTDIR}/TemplateES_Main.o: TemplateES_Main.c  .generated_files/flags/default/f6532fb6931c0ba5c23b0005aaadc9cbf5b091cd .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
 	@${MKDIR} "${OBJECTDIR}" 
 	@${RM} ${OBJECTDIR}/TemplateES_Main.o.d 
 	@${RM} ${OBJECTDIR}/TemplateES_Main.o 
-	${MP_CC}  $(MP_EXTRA_CC_PRE)  -g -x c -c -mprocessor=$(MP_PROCESSOR_OPTION)  -O0 -fno-common -I"../ECE118/include" -I"../ECE118/templates" -I"../ECE118/src" -MP -MMD -MF "${OBJECTDIR}/TemplateES_Main.o.d" -o ${OBJECTDIR}/TemplateES_Main.o ES/TemplateES_Main.c    -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -mdfp="${DFP_DIR}"  
+	${MP_CC}  $(MP_EXTRA_CC_PRE)  -g -x c -c -mprocessor=$(MP_PROCESSOR_OPTION)  -O0 -fno-common -I"../ECE118/include" -I"../ECE118/templates" -I"../ECE118/src" -MP -MMD -MF "${OBJECTDIR}/TemplateES_Main.o.d" -o ${OBJECTDIR}/TemplateES_Main.o TemplateES_Main.c    -DXPRJ_default=$(CND_CONF)    $(COMPARISON_BUILD)  -mdfp="${DFP_DIR}"
 	
 ${OBJECTDIR}/TemplateFSM.o: statemachine/TemplateFSM.c  .generated_files/flags/default/7e991d454ce873eefbf28e973c14e7a75496653c .generated_files/flags/default/da39a3ee5e6b4b0d3255bfef95601890afd80709
 	@${MKDIR} "${OBJECTDIR}" 

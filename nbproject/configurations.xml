@@ -64,12 +64,11 @@
       <itemPath>resources/IO_Ports.c</itemPath>
       <itemPath>resources/LED.c</itemPath>
       <itemPath>resources/RC_Servo.c</itemPath>
-      <itemPath>newmainXC16.c</itemPath>
       <itemPath>resources/pwm.c</itemPath>
       <itemPath>resources/roach.c</itemPath>
       <itemPath>resources/serial.c</itemPath>
       <itemPath>resources/timers.c</itemPath>
-      <itemPath>ES/TemplateES_Main.c</itemPath>
+      <itemPath>TemplateES_Main.c</itemPath>
       <itemPath>statemachine/TemplateFSM.c</itemPath>
       <itemPath>ES/TemplateService.c</itemPath>
       <itemPath>../../../ECE118/tape_detector.c</itemPath>
@@ -318,22 +317,6 @@
         <property key="stack-smashing" value=""/>
         <property key="wpo-lto" value="false"/>
       </C32Global>
-      <item path="newmainXC16.c" ex="true" overriding="false">
-        <C32>
-        </C32>
-        <C32-AR>
-        </C32-AR>
-        <C32-AS>
-        </C32-AS>
-        <C32-CO>
-        </C32-CO>
-        <C32-LD>
-        </C32-LD>
-        <C32CPP>
-        </C32CPP>
-        <C32Global>
-        </C32Global>
-      </item>
     </conf>
   </confs>
 </configurationDescriptor>

@@ -20,11 +20,11 @@
 - Opponent (blue), our robot (red), obstacle (black), and tower positions on the edges are randomly generated
 
 ### Randomly generated fields
-![Alt text](random_field_examples/Field_0.png)
-![Alt text](random_field_examples/Field_1.png)
-![Alt text](random_field_examples/Field_2.png)
+<img src="random_field_examples/Field_0.png" width="250">
+<img src="random_field_examples/Field_1.png" width="250">
+<img src="random_field_examples/Field_2.png" width="250">
 
-### Cuavigation behavior
+### Navigation behavior
 Starting from the center of the field, it navigates the arena using tape sensors, laps the perimeter counterclockwise, and uses its bumpers to detect and recover from obstacles. Its objectives are to land two hits on a stationary opponent (which gives off a 2 kHz beacon) and to shoot a ball through the banner-marked hole on each of two slime towers.
 
 ### Deliverables

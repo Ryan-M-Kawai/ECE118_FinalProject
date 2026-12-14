@@ -1,26 +1,31 @@
+# ECE118 Intro to Mechatronics Final Project (UCSC Fall 2026)
 # Sluggy Potter and the Philosopher's Slime
-
-ECE118 final project (UC Santa Cruz, Fall 2026): an autonomous mecanum-wheeled robot built on a Digilent Uno32 (PIC32MX320F128H) and programmed in C with the Events & Services (ES) Framework as a hierarchical state machine (HSM).
+ An autonomous mecanum-wheeled robot built on a Digilent Uno32 (PIC32MX320F128H) and programmed in C using MPLAB X IDE with the Events & Services Framework as a hierarchical state machine (HSM).
 
 ---
 
 ## 1. Project Requirements
 
 ### Game objective
-- Hit the stationary opponent **twice**.
-- Put a ball through the **banner-marked hole** on each of the **two slime towers**.
+- Starting from the center of the field, it navigates the arena using tape sensors, laps the perimeter counterclockwise, and uses its bumpers to detect and recover from obstacles.
+- Locate and Hit a stationary opponent **twice**.
+- Put a ball through the **banner-marked hole** on **two of the three** of the towers.
 
 ### Environment and assumptions
 - Large **tape perimeter** with a smaller **tape cross** in the center of the field.
 - The robot **starts in the middle** of the field.
-- The opponent's **2 kHz beacon** and the tower **track wires (24-26 kHz)** stay active for the whole round.
+- The opponent's **2 kHz Infrared beacon** and the tower **track wires (24-26 kHz)** stay active for the whole round.
 - Paths may be blocked by the opponent or other immovable objects.
-- There is **no feedback on whether a hit or shot scored**, so shot and retry decisions rely on alignment, attempt count, timers, and remaining ammo.
+- There is **no feedback on whether a hit or shot scored**, so shot and retry decisions rely on alignment, shot count, and timers.
+- Opponent (blue), our robot (red), obstacle (black), and tower positions on the edges are randomly generated
 
-### Current navigation behavior
-- Laps the perimeter **counterclockwise**, left side facing the field interior.
-- Follows the perimeter line using the **right-side tape sensors**.
-- Enemy and tower handling is deferred for now.
+### Randomly generated fields
+![Alt text] (random_field_examples/Field_0.png)
+![Alt text] (random_field_examples/Field_1.png)
+![Alt text] (random_field_examples/Field_2.png)
+
+### Cuavigation behavior
+Starting from the center of the field, it navigates the arena using tape sensors, laps the perimeter counterclockwise, and uses its bumpers to detect and recover from obstacles. Its objectives are to land two hits on a stationary opponent (which gives off a 2 kHz beacon) and to shoot a ball through the banner-marked hole on each of two slime towers.
 
 ### Deliverables
 1. **Behavior design**: basic functions (e.g. `TurnLeft(int speed)`), events (e.g. `Left_bumper_hit`), and composite events. Must explain alignment and when to fire.
@@ -134,26 +139,3 @@ Sub-state machines (`TemplateSubHSM`) are stubbed out and not yet implemented.
 Bring-up test harnesses are enabled by defining `EVENTCHECKER_TEST`, `AD_TEST`, `PWM_TEST`, `LED_TEST`, `IO_PORTS_TEST`, `SERIAL_TEST`, `TIMERS_TEST`, or `ROACH_TEST` (each defines its own `main`).
 
 ---
-
-## 6. Known Issues and TODO
-
-- **`TopHSM.c` needs a pass before it will behave correctly:**
-  - `RunTopLevelHSM` declares a **local** `HSMState_t CurrentState;`, which shadows the module-level variable. The `switch` runs on an uninitialized value, so the machine never keeps its state.
-  - `DriveState` has no `break`, so it falls through into `ClassifyTapeState`.
-  - The `ClassifyTapeState` block closes its inner `switch` early, leaving `PERIMETER_DETECTED`, `CROSS_DETECTED`, and `BUMP_DETECTED` outside any `case`, which will not compile.
-  - `OnPerimState`, `OnCrossState`, and `RecoveryState` have no `case` bodies yet.
-  - `TemplateSubHSM.h` is included, but its contents are commented out.
-- Several `ES_Configure.h` event-checker names (`CHECK_TAPE_DETECTOR`, `CHECK_BUMPERS`) need matching functions with the `uint8_t (*)(void)` signature that post events via `PostTopLevelHSM`. The current bumper and tape code only prints to serial.
-- `EventChecker.c` posts battery events through `PostGenericService`, which doesn't exist in this project. Change it to `PostTopLevelHSM`.
-- Perimeter following regressed after the right-side tape sensors (FR, MR) were moved inboard of the wheels: the robot now spins or pivots left indefinitely. Re-tune the sensor thresholds and steering logic for the new geometry.
-- `bumpers.c` includes `<ad.h>` (lowercase), which may fail on case-sensitive file systems.
-- Blocking `TIMERS_*` delays in `Solenoid_Punch()` should be replaced with ES timers or a service once the HSM is running.
-- Tower and opponent handling (beacon and track-wire detection, alignment, firing logic) are not yet implemented.
-- ROS 2 simulation of the robot and field is planned but not started.
-
----
-
-## 7. Notes
-
-- `Motors_Init()` calls `BOARD_Init()` itself; avoid initializing the board twice in `main`.
-- Timer 5 backs `timers.c` (1 ms tick), while the ES framework timers use Timer 1. Keep them from being enabled in the same build unless that is intended.

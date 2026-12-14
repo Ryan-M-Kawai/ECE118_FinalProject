@@ -20,12 +20,15 @@
 - Opponent (blue), our robot (red), obstacle (black), and tower positions on the edges are randomly generated
 
 ### Randomly generated fields
-<img src="random_field_examples/Field_0.png" width="250">
-<img src="random_field_examples/Field_1.png" width="250">
-<img src="random_field_examples/Field_2.png" width="250">
+![Alt text](random_field_examples/Field_0.png)
+![Alt text](random_field_examples/Field_1.png)
+![Alt text](random_field_examples/Field_2.png)
 
 ### Navigation behavior
-Starting from the center of the field, it navigates the arena using tape sensors, laps the perimeter counterclockwise, and uses its bumpers to detect and recover from obstacles. Its objectives are to land two hits on a stationary opponent (which gives off a 2 kHz beacon) and to shoot a ball through the banner-marked hole on each of two slime towers.
+- Starting from the center of the field, it navigates the arena using tape sensors,  and uses its bumpers to detect and recover from obstacles. 
+- It laps the perimeter counterclockwise, and when it detects a tower, it strafes to the right and fires a ping pong ball into a hoop.
+- After shooting two towers, the robot moves to the middle and spins around to find the enemy
+- After locating the enemys beacon, the robot drives forward until it bumps the enemy and starts shooting it. 
 
 ### Deliverables
 1. **Behavior design**: basic functions (e.g. `TurnLeft(int speed)`), events (e.g. `Left_bumper_hit`), and composite events. Must explain alignment and when to fire.

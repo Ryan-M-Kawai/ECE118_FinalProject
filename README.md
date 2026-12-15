@@ -1,6 +1,7 @@
 # ECE118 Intro to Mechatronics Final Project (UCSC Fall 2026)
 # Sluggy Potter and the Philosopher's Slime
  An autonomous mecanum-wheeled robot built on a Digilent Uno32 (PIC32MX320F128H) and programmed in C using MPLAB X IDE with the Events & Services Framework as a hierarchical state machine (HSM).
+![Alt text](CAD/OnShape_Screenshot.png)
 
 ---
 

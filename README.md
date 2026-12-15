@@ -47,7 +47,7 @@
 | Drivetrain | 4 **mecanum wheels** in an X layout; each motor on an H-bridge with 2 direction inputs + 1 PWM |
 | Bumpers | 4 corner bumpers (FR, FL, BR, BL), read as **analog** levels on the A/D |
 | Tape sensors | IR reflective sensors, with right-side sensors (FR, MR) mounted **inboard of the wheels** |
-| Actuator | **Solenoid** "punch" on PORTX pin 3, driven in 50 ms pulses |
+| Solenoid |  driven in 50 ms pulses to push ping pong balls into towers|
 | Power | Battery monitored through the A/D (`BAT_VOLTAGE`) |
 
 ### Pin map (from source)
@@ -74,7 +74,6 @@
 
 Pressed when the reading is above 700; released below 300; 10-count debounce.
 
-**Solenoid** (`solenoidTest.c`): PORTX, PIN3.
 
 ---
 
@@ -89,24 +88,28 @@ EVENT_CHECK_LIST: TemplateCheckBattery, CHECK_TAPE_DETECTOR, CHECK_BUMPERS
 ```
 
 ### Events
-`BATTERY_CONNECTED`, `BATTERY_DISCONNECTED`, `TAPE_DETECTED`, `TAPE_LOST`, `PERIMETER_DETECTED`, `BUMP_DETECTED`, `BUMP_LOST`, `RECOVERED`, `CROSS_DETECTED`, `LINE_DETECTED`
+`BATTERY_CONNECTED`, `BATTERY_DISCONNECTED`, `FR_TAPE_DETECTED`,`FL_TAPE_DETECTED`,`MR_TAPE_DETECTED`, `FR_TAPE_LOST`,`FL_TAPE_LOST`,`MR_TAPE_LOST`,`CROSS_DETECTED`, `TOWER_DETECTED`, `BUMP_DETECTED`, `BUMP_LOST`, `RECOVERED`, `CROSS_DETECTED`, `LINE_DETECTED`,`OPP_DETECTED`,`ES_TIMEOUT`, `ES_EXIT`, `ES_ENTRY`, 
 
 ### Top-level HSM states (`TopHSM.c`)
-
+![Alt text](statemachine/Top_Level.png)
 ```
 InitPState -> DriveState
-DriveState        --TAPE_DETECTED-->      ClassifyTapeState
-DriveState        --BUMP_DETECTED-->      RecoveryState
-ClassifyTapeState --TAPE_LOST-->          DriveState
-ClassifyTapeState --PERIMETER_DETECTED--> OnPerimState
-ClassifyTapeState --CROSS_DETECTED-->     OnCrossState
-(any)             --BUMP_DETECTED-->      RecoveryState
+DriveState        --TAPE_DETECTED-->      OnLineState
+OnLineState --CROSS_DETECTED-->          
+DriveState
+OnLineState --shot two towers -->
+FindOppState
+(any)             --BUMP_DETECTED-->      BumpedState
 ```
-
-Sub-state machines (`TemplateSubHSM`) are stubbed out and not yet implemented.
+## On Line State
+![Alt text](statemachine/Top_Level.png)
+## Bumped State
+![Alt text](statemachine/Bumped.png)
+## Find Opp State
+![Alt text](statemachine/Find_Opp.png)
 
 ### Motion primitives (`Motor.c`)
-`forward`, `backward`, `turnLeft`, `turnRight`, `strafeLeft`, `strafeRight`, `strafeForward{Left,Right}`, `strafeBackward{Left,Right}`, `stopMotors`, and `runMotor(motor, speed, direction)`. Speed is a PWM duty value of 0-1000; `MOTOR_SPEED` is 600.
+`forward`, `backward`, `turnLeft`, `turnRight`, `strafeLeft`, `strafeRight`, `strafeForward{Left,Right}`, `strafeBackward{Left,Right}`, `stopMotors`, and `runMotor(motor, speed, direction)`. Speed is a PWM duty value of 0-1000; 
 
 ---
 

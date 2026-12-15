@@ -14,15 +14,14 @@
 ### Environment and assumptions
 - Large **tape perimeter** with a smaller **tape cross** in the center of the field.
 - The robot **starts in the middle** of the field.
-- The opponent's **2 kHz Infrared beacon** and the tower **track wires (24-26 kHz)** stay active for the whole round.
+- The opponent's **2 kHz Infrared beacon** 
 - Paths may be blocked by the opponent or other immovable objects.
 - There is **no feedback on whether a hit or shot scored**, so shot and retry decisions rely on alignment, shot count, and timers.
-- Opponent (blue), our robot (red), obstacle (black), and tower positions on the edges are randomly generated
+- **Opponent** (blue), **our robot** (red), **obstacle** (black), and tower positions on the edges are randomly generated
 
-### Randomly generated fields
+### Randomly generated field examples
 ![Alt text](random_field_examples/Field_0.png)
 ![Alt text](random_field_examples/Field_1.png)
-![Alt text](random_field_examples/Field_2.png)
 
 ### Navigation behavior
 - Starting from the center of the field, it navigates the arena using tape sensors,  and uses its bumpers to detect and recover from obstacles. 
@@ -33,7 +32,8 @@
 ### Deliverables
 1. **Behavior design**: basic functions (e.g. `TurnLeft(int speed)`), events (e.g. `Left_bumper_hit`), and composite events. Must explain alignment and when to fire.
 2. **Implementation** of events and services using the ES_Framework templates.
-3. **Simulation** (optional, in progress): ROS 2 3D sim of the robot's CAD model driving the field, following tape from simulated tape sensors and reacting to front bumps, with the MPLAB X HSM ported into the sim.
+3. **Simulation** ROS 2 3D sim of the robot's CAD model driving the field, following tape from simulated tape sensors and reacting to front bumps, with the MPLAB X HSM ported into the sim.
+4. **Hiearchal State Machine** HSM of the robots behavior
 
 ---
 
@@ -43,6 +43,7 @@
 |---|---|
 | Controller | Digilent **Uno32** (PIC32MX320F128H, 80 MHz SYSCLK, 40 MHz peripheral bus) with the CMPE-118 **IO board** stack (ports V-Z) |
 | Bootloader | ds30 |
+|Beacon Detector | Ir phototransistor connected to a voltage divider, comparator, peak detector, Amplifier, 6th order band pass filter, and 2 10-1 amplidiers|
 | Drivetrain | 4 **mecanum wheels** in an X layout; each motor on an H-bridge with 2 direction inputs + 1 PWM |
 | Bumpers | 4 corner bumpers (FR, FL, BR, BL), read as **analog** levels on the A/D |
 | Tape sensors | IR reflective sensors, with right-side sensors (FR, MR) mounted **inboard of the wheels** |

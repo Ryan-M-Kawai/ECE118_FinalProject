@@ -29,7 +29,8 @@
 - It laps the perimeter counterclockwise, and when it detects a tower, it strafes to the right and fires a ping pong ball into a hoop.
 - After shooting two towers, the robot moves to the middle and spins around to find the enemy
 - After locating the enemys beacon, the robot drives forward until it bumps the enemy and starts shooting it. 
-
+## Line following and bump recovery
+![Alt text description](Videos/Line_Following_and_Bumping.gif)
 ### Deliverables
 1. **Behavior design**: basic functions (e.g. `TurnLeft(int speed)`), events (e.g. `Left_bumper_hit`), and composite events. Must explain alignment and when to fire.
 2. **Implementation** of events and services using the ES_Framework templates.

@@ -117,18 +117,16 @@ FindOppState
 
 | File | Purpose |
 |---|---|
-| `newmainXC16.c` | Bring-up `main()` for hardware tests (bumpers and IR sensors, motor tests commented out) |
+| `TemplateES_Main.c`| Main file |
 | `TopHSM.c / .h` | Top-level HSM |
 | `TemplateSubHSM.c / .h`, `TemplateFSM.c / .h`, `TemplateService.c / .h` | Course templates (commented out) |
-| `EventChecker.c / .h` | Event checker template and battery checker, plus test harness |
+| `EventChecker.c / .h` | Includes functions to return Events based on sensors. Event checker template and battery checker, plus test harness |
 | `ES_Configure.h` | Events, event checker list, timers, services |
-| `ES_Framework.c`, `ES_CheckEvents.c`, `ES_Queue.c`, `ES_Timers.c`, `ES_PostList.c`, `ES_TattleTale.c`, `ES_KeyboardInput.c`, `TemplateES_Main.c` | Framework internals and template main (mostly commented out) |
+| `ES_Framework.c`, `ES_CheckEvents.c`, `ES_Queue.c`, `ES_Timers.c`, `ES_PostList.c`, `ES_TattleTale.c`, `ES_KeyboardInput.c` | Framework internals and template main (mostly commented out) |
 | `Motor.c` | Mecanum drive primitives |
-| `bumpers.c` | Analog bumper reading and debouncing |
-| `solenoidTest.c` | Solenoid init and punch |
-| `tape_detector.*` | Tape/IR sensor module (not included in the files provided) |
+| `bumpers.c` | Analog bumper reading and debouncing prototypes|
+| `solenoidTest.c` | Includes primitives to run non-wheel motor functions. The ping pong ball shooters and solenoid for the tower shooter|
 | `AD.c`, `pwm.c`, `timers.c`, `serial.c`, `IO_Ports.c`, `LED.c`, `BOARD.c` | CMPE-118 hardware abstraction library |
-| `roach.c` | Lab reference code for the Roach robot (not used by this project) |
 
 ---
 
@@ -142,7 +140,5 @@ FindOppState
 4. For **hardware bring-up**, use `newmainXC16.c`. Only one `main()` may exist in the project at a time.
 5. Program through the ds30 bootloader.
 6. Open a serial terminal at **115200 baud** for `printf` output.
-
-Bring-up test harnesses are enabled by defining `EVENTCHECKER_TEST`, `AD_TEST`, `PWM_TEST`, `LED_TEST`, `IO_PORTS_TEST`, `SERIAL_TEST`, `TIMERS_TEST`, or `ROACH_TEST` (each defines its own `main`).
 
 ---

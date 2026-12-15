@@ -73,7 +73,7 @@
 
 Pressed when the reading is above 700; released below 300; 10-count debounce.
 
-![Alt text](Block Diagram-Block Diagram.drawio.png)
+![Alt text](Electrical_Block_Diagram.png)
 ---
 
 ## 3. Software Architecture

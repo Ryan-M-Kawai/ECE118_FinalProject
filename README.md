@@ -61,7 +61,6 @@
 | 3, back left | `PWM_PORTX11` | PORTY | PIN3, PIN5 |
 | 4, back right | `PWM_PORTY04` | PORTY | PIN7, PIN9 |
 
-> `PWM_PORTY12` is noted in the source as not working.
 
 **Bumpers** (`bumpers.c`)
 
@@ -74,7 +73,7 @@
 
 Pressed when the reading is above 700; released below 300; 10-count debounce.
 
-
+![Alt text](Block Diagram-Block Diagram.drawio.png)
 ---
 
 ## 3. Software Architecture
